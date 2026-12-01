@@ -3,49 +3,53 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>모먼트 필름 (Moment Film)</title>
+  <title>Moment Film — 감성 추억 영상 스튜디오</title>
   <meta name="description" content="설치 없이 링크만으로 사진과 동영상을 합쳐 감성 추억 영상을 만드는 무료 웹 스튜디오" />
-  <meta name="theme-color" content="#000000" />
+  <meta name="theme-color" content="#0F0E0C" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
   <!-- 카카오톡 · SNS 링크 공유 미리보기 카드 (Open Graph) -->
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="모먼트 필름 — 감성 추억 영상 메이커" />
+  <meta property="og:title" content="Moment Film — 감성 추억 영상 메이커" />
   <meta property="og:description" content="앱 설치 없이 휴대폰에서 사진·동영상으로 1분 만에 추억 영상을 만들어 보세요." />
   <meta property="og:locale" content="ko_KR" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- 캔버스 영상 테마용 서체 (Noto Sans KR, Noto Serif KR, Gowun Batang) -->
+  <!-- 스튜디오 감성 서체 (Playfair Display, Gowun Batang, Noto Serif KR, Noto Sans KR, IBM Plex Mono) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet" />
 
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Apple SD Gothic Neo"', '"Noto Sans KR"', 'sans-serif'],
-            serif: ['"Noto Serif KR"', 'serif'],
+            sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', '"Apple SD Gothic Neo"', 'sans-serif'],
+            serif: ['"Noto Serif KR"', '"Gowun Batang"', 'serif'],
+            brand: ['"Playfair Display"', '"Noto Serif KR"', 'serif'],
             batang: ['"Gowun Batang"', 'serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           colors: {
-            ios: {
-              bg: '#000000',
-              surface: '#141416',
-              card: '#1C1C1E',
-              elevated: '#2C2C2E',
-              fill: '#3A3A3C',
-              border: 'rgba(255, 255, 255, 0.09)',
-              text: '#F5F5F7',
-              sub: '#98989D',
-              accent: '#E5C697',
-              green: '#34C759',
-              blue: '#0A84FF',
-              red: '#FF453A',
+            studio: {
+              bg: '#0E0D0B',       // 깊은 다크 에스프레소 배경
+              panel: '#141210',    // 사이드/헤더 패널
+              card: '#1A1815',     // 카드 및 입력 필드
+              elevated: '#24211C', // 선택/호버 표면
+              line: 'rgba(236, 224, 206, 0.10)',
+              lineStrong: 'rgba(236, 224, 206, 0.22)',
+              text: '#F2ECE1',     // 크림 아이보리 텍스트
+              muted: '#9B9285',    // 따뜻한 스톤 그레이
+              dim: '#6E675D',      // 보조 라벨
+              amber: '#E4A857',    // 필름 앰버 골드 포인트
+              amberSoft: '#F1C789',
+              ivory: '#F2ECE1',    // 크림 아이보리 버튼
+              ink: '#14110D',      // 밝은 버튼 위 진한 글씨
+              red: '#E06C65',
             }
           }
         }
@@ -60,14 +64,14 @@
     }
 
     html, body {
-      background-color: #000000;
-      color: #F5F5F7;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background-color: #0E0D0B;
+      color: #F2ECE1;
+      font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
-    /* 미니멀 스크롤바 */
+    /* 미니멀 스튜디오 스크롤바 */
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -76,97 +80,101 @@
       background: transparent;
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(236, 224, 206, 0.14);
       border-radius: 9999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.28);
+      background: rgba(228, 168, 87, 0.35);
     }
 
-    /* iOS 글래스 헤더 */
-    .ios-glass {
-      background: rgba(18, 18, 20, 0.78);
-      backdrop-filter: saturate(180%) blur(24px);
-      -webkit-backdrop-filter: saturate(180%) blur(24px);
+    /* 스튜디오 헤더 반투명 바 */
+    .studio-header {
+      background: rgba(20, 18, 16, 0.88);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
     }
 
-    /* iOS 스타일 슬라이더 */
-    input[type="range"].ios-slider {
+    /* 슬림 에디토리얼 슬라이더 */
+    input[type="range"].studio-slider {
       -webkit-appearance: none;
       appearance: none;
       background: transparent;
       cursor: pointer;
     }
-    input[type="range"].ios-slider::-webkit-slider-runnable-track {
-      height: 4px;
+    input[type="range"].studio-slider::-webkit-slider-runnable-track {
+      height: 3px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(236, 224, 206, 0.18);
     }
-    input[type="range"].ios-slider::-webkit-slider-thumb {
+    input[type="range"].studio-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
-      background: #FFFFFF;
-      margin-top: -7px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.15);
-      transition: transform 0.14s ease;
+      background: #E4A857;
+      border: 2px solid #141210;
+      margin-top: -5.5px;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+      transition: transform 0.14s ease, background-color 0.14s ease;
     }
-    input[type="range"].ios-slider::-webkit-slider-thumb:active,
-    input[type="range"].ios-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
+    input[type="range"].studio-slider::-webkit-slider-thumb:active,
+    input[type="range"].studio-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #F1C789;
     }
-    input[type="range"].ios-slider::-moz-range-track {
-      height: 4px;
+    input[type="range"].studio-slider::-moz-range-track {
+      height: 3px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.18);
+      background: rgba(236, 224, 206, 0.18);
     }
-    input[type="range"].ios-slider::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
-      border: none;
+    input[type="range"].studio-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border: 2px solid #141210;
       border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      background: #E4A857;
+      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
     }
 
-    /* iOS 네이티브 스위치 토글 */
-    .ios-switch {
+    /* 슬림 앰버 스위치 (오프닝·엔딩 등) */
+    .studio-switch {
       -webkit-appearance: none;
       appearance: none;
       position: relative;
-      width: 46px;
-      height: 28px;
+      width: 40px;
+      height: 22px;
       border-radius: 9999px;
-      background: #39393D;
+      background: #2C2822;
+      border: 1px solid rgba(236, 224, 206, 0.12);
       cursor: pointer;
-      transition: background-color 0.22s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
       flex-shrink: 0;
     }
-    .ios-switch::after {
+    .studio-switch::after {
       content: '';
       position: absolute;
       top: 2px;
       left: 2px;
-      width: 24px;
-      height: 24px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      background: #FFFFFF;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
-      transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1);
+      background: #D8CFC2;
+      transition: transform 0.2s cubic-bezier(0.32, 0.72, 0, 1), background-color 0.2s ease;
     }
-    .ios-switch:checked {
-      background: #34C759;
+    .studio-switch:checked {
+      background: #E4A857;
+      border-color: #E4A857;
     }
-    .ios-switch:checked::after {
+    .studio-switch:checked::after {
       transform: translateX(18px);
+      background: #14110D;
     }
 
     /* 듀얼 핸들 구간 선택 트림 바 */
     .dual-range-wrap {
       position: relative;
-      height: 28px;
+      height: 26px;
       display: flex;
       align-items: center;
       user-select: none;
@@ -175,15 +183,15 @@
       position: absolute;
       left: 0;
       right: 0;
-      height: 4px;
+      height: 3px;
       border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.16);
+      background: rgba(236, 224, 206, 0.16);
     }
     .dual-range-fill {
       position: absolute;
-      height: 4px;
+      height: 3px;
       border-radius: 9999px;
-      background: #E5C697;
+      background: #E4A857;
       pointer-events: none;
     }
     .dual-range-input {
@@ -195,137 +203,129 @@
       pointer-events: none;
       -webkit-appearance: none;
       appearance: none;
-      height: 28px;
+      height: 26px;
     }
     .dual-range-input::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
       pointer-events: auto;
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 2.5px solid #E5C697;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      background: #F2ECE1;
+      border: 2.5px solid #E4A857;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
       cursor: ew-resize;
       transition: transform 0.12s ease;
     }
     .dual-range-input::-webkit-slider-thumb:hover {
-      transform: scale(1.12);
+      transform: scale(1.14);
     }
     .dual-range-input::-moz-range-thumb {
       pointer-events: auto;
-      width: 20px;
-      height: 20px;
+      width: 16px;
+      height: 16px;
       border-radius: 50%;
-      background: #FFFFFF;
-      border: 2.5px solid #E5C697;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+      background: #F2ECE1;
+      border: 2.5px solid #E4A857;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
       cursor: ew-resize;
     }
 
-    /* 캔버스 무대 */
+    /* 캔버스 무대 (매트 웜 다크) */
     .canvas-stage {
-      background: radial-gradient(circle at 50% 45%, #1A1A1D 0%, #050506 100%);
+      background: radial-gradient(circle at 50% 45%, #191612 0%, #0B0A08 100%);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-black text-ios-text selection:bg-white/20 selection:text-white">
+<body class="min-h-screen flex flex-col bg-studio-bg text-studio-text selection:bg-studio-amber/30 selection:text-studio-ivory">
 
-  <!-- 상단 글래스 헤더 -->
-  <header class="sticky top-0 z-30 ios-glass border-b border-white/[0.08]">
-    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-2">
-      <!-- 브랜드 -->
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-[10px] bg-gradient-to-b from-[#2E2E32] to-[#1A1A1D] border border-white/15 flex items-center justify-center shrink-0 shadow-sm">
-          <svg class="w-4 h-4 text-ios-accent" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-            <rect x="2.5" y="4.5" width="19" height="15" rx="3" />
-            <path d="M7.5 4.5v15M16.5 4.5v15M2.5 9.5h5M16.5 9.5h5M2.5 14.5h5M16.5 14.5h5" />
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-[15px] font-semibold tracking-tight text-white truncate">모먼트 필름</h1>
-            <span id="headerDurationBadge" class="hidden sm:inline-flex items-center text-[11px] font-mono text-ios-sub bg-white/[0.07] px-2 py-0.5 rounded-full">
-              <span>00:21</span>
-            </span>
-          </div>
-        </div>
+  <!-- 상단 스튜디오 헤더 -->
+  <header class="sticky top-0 z-30 studio-header border-b border-studio-line">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+      <!-- 세리프 브랜드 로고 + 프로젝트 제목 -->
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="font-brand text-[18px] sm:text-[19px] font-medium tracking-tight text-studio-ivory shrink-0">
+          Moment Film
+        </span>
+        <span class="hidden sm:inline-block h-3.5 w-px bg-studio-lineStrong shrink-0"></span>
+        <span id="headerProjectTitle" class="hidden sm:inline-block text-xs text-studio-muted truncate max-w-[240px]">
+          우리의 계절, 그날의 기록
+        </span>
       </div>
 
-      <!-- 우측 액션 (알약 형태) -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <button id="shareAppLinkBtn" type="button" class="h-9 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs font-medium inline-flex items-center gap-1.5 transition-all active:scale-95" title="친구에게 이 웹 앱 링크 공유하기">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v13" />
+      <!-- 우측 메타 정보 + 공유 / 완성본 만들기 -->
+      <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div id="headerDurationBadge" class="hidden md:flex items-center gap-2 text-[11px] font-mono text-studio-muted mr-1.5">
+          <span>총 00:21</span>
+          <span class="text-studio-dim">·</span>
+          <em id="headerClipCount" class="not-italic text-studio-text/80">클립 4개</em>
+        </div>
+
+        <button id="shareAppLinkBtn" type="button" class="h-8 sm:h-9 px-3 rounded-lg border border-studio-lineStrong bg-studio-card/80 hover:bg-studio-elevated text-studio-text/90 text-xs font-medium inline-flex items-center gap-1.5 transition-all active:scale-95" title="친구에게 이 웹 앱 링크 공유하기">
+          <svg class="w-3.5 h-3.5 text-studio-muted" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
           </svg>
-          <span class="hidden sm:inline">공유</span>
+          <span class="hidden sm:inline">링크 공유</span>
         </button>
 
-        <button id="reopenLastExportBtn" type="button" class="hidden h-9 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-ios-accent text-xs font-medium items-center gap-1.5 transition-all active:scale-95">
+        <button id="reopenLastExportBtn" type="button" class="hidden h-8 sm:h-9 px-3 rounded-lg border border-studio-amber/40 bg-studio-amber/10 hover:bg-studio-amber/20 text-studio-amberSoft text-xs font-medium items-center gap-1.5 transition-all active:scale-95">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
           </svg>
           <span>완성본</span>
         </button>
 
-        <button id="exportBtn" type="button" class="h-9 px-4 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 shadow-sm">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
-          </svg>
-          <span>저장</span>
+        <button id="exportBtn" type="button" class="h-8 sm:h-9 px-3.5 sm:px-4 rounded-lg bg-studio-amber hover:bg-studio-amberSoft text-studio-ink text-xs font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 shadow-sm">
+          <span>완성본 만들기</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- 메인 레이아웃: 모바일은 프리뷰 상단, 데스크탑은 좌측 편집 + 우측 프리뷰 -->
-  <main class="flex-1 max-w-[1360px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <!-- 메인 워크스페이스: 모바일은 프리뷰 상단, 데스크탑은 좌측 스튜디오 패널 + 우측 대형 프리뷰 -->
+  <main class="flex-1 max-w-[1400px] w-full mx-auto px-3 sm:px-6 py-4 sm:py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-    <!-- 좌측: 편집 패널 (iOS 그룹형 카드) -->
-    <aside class="order-2 lg:order-1 lg:col-span-5 xl:col-span-4 rounded-[24px] bg-ios-surface border border-white/[0.08] overflow-hidden flex flex-col">
-      <!-- iOS 세그먼트 탭 -->
-      <div class="p-3 border-b border-white/[0.07]">
-        <nav class="grid grid-cols-4 p-1 rounded-[14px] bg-[#242426]" role="tablist">
-          <button type="button" data-tab="media" class="tab-btn py-1.5 rounded-[10px] text-xs font-semibold transition-all bg-[#3A3A3C] text-white shadow-sm">
-            미디어
-          </button>
-          <button type="button" data-tab="theme" class="tab-btn py-1.5 rounded-[10px] text-xs font-medium transition-all text-ios-sub hover:text-white">
-            테마
-          </button>
-          <button type="button" data-tab="music" class="tab-btn py-1.5 rounded-[10px] text-xs font-medium transition-all text-ios-sub hover:text-white">
-            음악
-          </button>
-          <button type="button" data-tab="titles" class="tab-btn py-1.5 rounded-[10px] text-xs font-medium transition-all text-ios-sub hover:text-white">
-            타이틀
-          </button>
-        </nav>
-      </div>
+    <!-- 좌측: 필름 스튜디오 편집 패널 -->
+    <aside class="order-2 lg:order-1 lg:col-span-5 xl:col-span-4 rounded-2xl bg-studio-panel border border-studio-line overflow-hidden flex flex-col">
+      <!-- 상단 4탭 네비게이션 -->
+      <nav class="grid grid-cols-4 border-b border-studio-line bg-studio-bg/40 px-2 pt-2 gap-1" role="tablist">
+        <button type="button" data-tab="media" class="tab-btn py-2.5 text-xs font-semibold transition-all border-b-2 border-studio-amber text-studio-ivory">
+          미디어
+        </button>
+        <button type="button" data-tab="theme" class="tab-btn py-2.5 text-xs font-medium transition-all border-b-2 border-transparent text-studio-muted hover:text-studio-ivory">
+          테마
+        </button>
+        <button type="button" data-tab="music" class="tab-btn py-2.5 text-xs font-medium transition-all border-b-2 border-transparent text-studio-muted hover:text-studio-ivory">
+          음악
+        </button>
+        <button type="button" data-tab="titles" class="tab-btn py-2.5 text-xs font-medium transition-all border-b-2 border-transparent text-studio-muted hover:text-studio-ivory">
+          타이틀
+        </button>
+      </nav>
 
       <!-- 탭 콘텐츠 -->
-      <div class="p-3.5 sm:p-4 overflow-y-auto max-h-[72vh] lg:max-h-[calc(100vh-160px)]">
+      <div class="p-3.5 sm:p-4 overflow-y-auto max-h-[72vh] lg:max-h-[calc(100vh-155px)]">
 
         <!-- 1. 미디어 탭 -->
         <div id="tab-media" class="tab-panel space-y-3.5">
-          <!-- 심플 업로더 -->
-          <label id="dropZone" for="mediaInput" class="flex items-center gap-3.5 cursor-pointer rounded-2xl bg-ios-card hover:bg-[#242426] border border-white/[0.08] hover:border-white/20 transition-all p-3.5">
+          <!-- 점선 스튜디오 업로더 -->
+          <label id="dropZone" for="mediaInput" class="flex flex-col items-center justify-center text-center cursor-pointer rounded-xl border border-dashed border-studio-lineStrong hover:border-studio-amber/60 bg-studio-card/50 hover:bg-studio-card transition-all py-5 px-4 gap-2">
             <input id="mediaInput" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm,image/*,video/*" multiple class="hidden" />
-            <div class="w-10 h-10 rounded-full bg-white text-black flex items-center justify-center shrink-0 shadow-sm">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5" />
-              </svg>
-            </div>
-            <div class="min-w-0">
-              <p class="text-[13px] font-semibold text-white">사진 · 동영상 추가</p>
-              <p class="text-[11px] text-ios-sub mt-0.5 truncate">사진과 영상을 여러 개 한 번에 선택할 수 있어요</p>
+            <svg class="w-5 h-5 text-studio-amber" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <div class="space-y-0.5">
+              <p class="text-xs font-medium text-studio-text">사진·영상을 끌어다 놓거나 눌러서 추가</p>
+              <p class="text-[11px] text-studio-dim">JPG · PNG · MP4 · MOV 다중 선택</p>
             </div>
           </label>
 
           <!-- 카운트 + 기본 샘플 삭제하기 -->
-          <div class="flex items-center justify-between px-1">
-            <span id="mediaListCount" class="text-xs text-ios-sub">등록된 미디어 4개</span>
-            <button id="deleteSamplesBtn" type="button" class="text-[11px] font-medium text-ios-red hover:text-red-300 inline-flex items-center gap-1 transition-colors disabled:opacity-35 disabled:cursor-not-allowed disabled:text-ios-sub">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <div class="flex items-center justify-between px-0.5">
+            <span id="mediaListCount" class="text-[11px] font-mono text-studio-muted">등록된 미디어 4개</span>
+            <button id="deleteSamplesBtn" type="button" class="text-[11px] font-medium text-studio-red hover:text-red-300 inline-flex items-center gap-1 transition-colors disabled:opacity-35 disabled:cursor-not-allowed disabled:text-studio-dim">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
               </svg>
               <span id="deleteSamplesLabel">기본 샘플 삭제하기 (4)</span>
@@ -340,105 +340,113 @@
 
         <!-- 2. 테마 탭 -->
         <div id="tab-theme" class="tab-panel hidden space-y-5">
-          <!-- 감성 테마 그룹 -->
+          <!-- Aa 타이포그래피 프리뷰 테마 카드 -->
           <div class="space-y-2">
-            <h2 class="px-1 text-[11px] font-semibold uppercase tracking-wider text-ios-sub">감성 테마</h2>
-            <div class="rounded-2xl bg-ios-card border border-white/[0.08] overflow-hidden divide-y divide-white/[0.07]">
-              <button type="button" data-theme="travel" class="theme-card w-full text-left p-3.5 hover:bg-white/[0.04] transition-colors flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/90 via-orange-600/80 to-stone-900 shrink-0 ring-1 ring-white/15"></div>
-                <div class="flex-1 min-w-0">
-                  <div class="text-[13px] font-semibold text-white">커플 여행</div>
-                  <p class="text-[11px] text-ios-sub truncate">따뜻한 필름 톤 · 주황색 날짜 스탬프</p>
+            <h2 class="text-xs font-medium text-studio-muted">테마</h2>
+            <div class="space-y-2">
+              <button type="button" data-theme="travel" class="theme-card w-full text-left p-2.5 rounded-xl border border-studio-amber bg-studio-amber/[0.07] transition-all flex items-center gap-3">
+                <div class="w-11 h-11 rounded-lg bg-[#5A4634] text-[#F2ECE1] font-batang text-sm flex items-center justify-center shrink-0 border border-white/10">
+                  Aa
                 </div>
-                <span class="theme-check w-5 h-5 rounded-full bg-white text-black flex items-center justify-center shrink-0">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13px] font-semibold text-studio-ivory">커플 여행</div>
+                  <p class="text-[11px] text-studio-muted truncate">빈티지 필름 톤 · 날짜 스탬프</p>
+                </div>
+                <span class="theme-check text-studio-amber text-xs font-semibold pr-1">✓</span>
               </button>
 
-              <button type="button" data-theme="wedding" class="theme-card w-full text-left p-3.5 hover:bg-white/[0.04] transition-colors flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-100 via-stone-300/80 to-stone-800 shrink-0 ring-1 ring-white/15"></div>
-                <div class="flex-1 min-w-0">
-                  <div class="text-[13px] font-semibold text-white">식전 영상</div>
-                  <p class="text-[11px] text-ios-sub truncate">샴페인 아이보리 무드 · 명조체</p>
+              <button type="button" data-theme="wedding" class="theme-card w-full text-left p-2.5 rounded-xl border border-studio-line bg-studio-card hover:border-studio-lineStrong transition-all flex items-center gap-3">
+                <div class="w-11 h-11 rounded-lg bg-[#EFEAE0] text-[#221E1A] font-serif text-sm flex items-center justify-center shrink-0">
+                  Aa
                 </div>
-                <span class="theme-check hidden w-5 h-5 rounded-full bg-white text-black flex items-center justify-center shrink-0">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13px] font-semibold text-studio-ivory">식전 영상</div>
+                  <p class="text-[11px] text-studio-muted truncate">아이보리 · 명조체 무드</p>
+                </div>
+                <span class="theme-check hidden text-studio-amber text-xs font-semibold pr-1">✓</span>
               </button>
 
-              <button type="button" data-theme="cinema" class="theme-card w-full text-left p-3.5 hover:bg-white/[0.04] transition-colors flex items-center gap-3">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-b from-black via-slate-700 to-black shrink-0 ring-1 ring-white/15 flex flex-col justify-between p-1">
-                  <div class="h-1 bg-black rounded-full"></div>
-                  <div class="h-1 bg-black rounded-full"></div>
+              <button type="button" data-theme="cinema" class="theme-card w-full text-left p-2.5 rounded-xl border border-studio-line bg-studio-card hover:border-studio-lineStrong transition-all flex items-center gap-3">
+                <div class="w-11 h-11 rounded-lg bg-[#2C333B] text-[#E6EBF0] font-sans text-sm flex items-center justify-center shrink-0 border border-white/10">
+                  Aa
                 </div>
                 <div class="flex-1 min-w-0">
-                  <div class="text-[13px] font-semibold text-white">시네마 로그</div>
-                  <p class="text-[11px] text-ios-sub truncate">차분한 쿨 톤 · 상하 블랙 레터박스</p>
+                  <div class="text-[13px] font-semibold text-studio-ivory">시네마 로그</div>
+                  <p class="text-[11px] text-studio-muted truncate">쿨 톤 · 상하 레터박스</p>
                 </div>
-                <span class="theme-check hidden w-5 h-5 rounded-full bg-white text-black flex items-center justify-center shrink-0">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
-                </span>
+                <span class="theme-check hidden text-studio-amber text-xs font-semibold pr-1">✓</span>
               </button>
             </div>
           </div>
 
-          <!-- 화면 비율 · 맞춤 세그먼트 -->
+          <!-- 화면 비율 (크림 아이보리 활성 카드) -->
           <div class="space-y-2">
-            <h2 class="px-1 text-[11px] font-semibold uppercase tracking-wider text-ios-sub">화면 및 비율</h2>
-            <div class="rounded-2xl bg-ios-card border border-white/[0.08] p-3.5 space-y-3.5">
-              <div>
-                <div class="text-xs font-medium text-white mb-2">화면 비율</div>
-                <div class="grid grid-cols-3 p-1 rounded-xl bg-black/50 gap-1">
-                  <button type="button" data-ratio="16:9" class="ratio-btn py-1.5 rounded-lg bg-[#3A3A3C] text-white text-xs font-semibold transition-all">16:9</button>
-                  <button type="button" data-ratio="9:16" class="ratio-btn py-1.5 rounded-lg text-ios-sub hover:text-white text-xs font-medium transition-all">9:16</button>
-                  <button type="button" data-ratio="1:1" class="ratio-btn py-1.5 rounded-lg text-ios-sub hover:text-white text-xs font-medium transition-all">1:1</button>
-                </div>
-              </div>
-
-              <div class="pt-3 border-t border-white/[0.07]">
-                <div class="text-xs font-medium text-white mb-2">화면 맞춤</div>
-                <div class="grid grid-cols-2 p-1 rounded-xl bg-black/50 gap-1">
-                  <button type="button" data-fit="cover" class="fit-mode-btn py-1.5 rounded-lg bg-[#3A3A3C] text-white text-xs font-semibold transition-all">꽉 채우기</button>
-                  <button type="button" data-fit="contain" class="fit-mode-btn py-1.5 rounded-lg text-ios-sub hover:text-white text-xs font-medium transition-all">화면에 맞게 축소</button>
-                </div>
-                <p id="fitModeDesc" class="text-[11px] text-ios-sub mt-2 leading-relaxed">
-                  미리보기 화면을 직접 드래그하거나 카드 슬라이더로 위치를 조정할 수 있어요.
-                </p>
-              </div>
+            <h2 class="text-xs font-medium text-studio-muted">화면 비율</h2>
+            <div class="grid grid-cols-3 p-1 rounded-xl bg-studio-card border border-studio-line gap-1">
+              <button type="button" data-ratio="16:9" class="ratio-btn py-2 px-1 rounded-lg bg-studio-ivory text-studio-ink transition-all flex flex-col items-center">
+                <span class="text-xs font-mono font-semibold leading-tight">16:9</span>
+                <span class="text-[10px] opacity-70 mt-0.5">유튜브</span>
+              </button>
+              <button type="button" data-ratio="9:16" class="ratio-btn py-2 px-1 rounded-lg text-studio-muted hover:text-studio-ivory transition-all flex flex-col items-center">
+                <span class="text-xs font-mono font-medium leading-tight">9:16</span>
+                <span class="text-[10px] opacity-65 mt-0.5">릴스 · 쇼츠</span>
+              </button>
+              <button type="button" data-ratio="1:1" class="ratio-btn py-2 px-1 rounded-lg text-studio-muted hover:text-studio-ivory transition-all flex flex-col items-center">
+                <span class="text-xs font-mono font-medium leading-tight">1:1</span>
+                <span class="text-[10px] opacity-65 mt-0.5">피드</span>
+              </button>
             </div>
           </div>
 
-          <!-- iOS 스위치 효과 그룹 -->
+          <!-- 화면 맞춤 -->
           <div class="space-y-2">
-            <h2 class="px-1 text-[11px] font-semibold uppercase tracking-wider text-ios-sub">효과 및 표시</h2>
-            <div class="rounded-2xl bg-ios-card border border-white/[0.08] overflow-hidden divide-y divide-white/[0.07]">
-              <label class="flex items-center justify-between px-3.5 py-3 cursor-pointer">
-                <span class="text-[13px] text-white">사진 부드러운 줌</span>
-                <input id="kenBurnsToggle" type="checkbox" checked class="ios-switch" />
+            <h2 class="text-xs font-medium text-studio-muted">화면 맞춤</h2>
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-studio-card border border-studio-line gap-1">
+              <button type="button" data-fit="cover" class="fit-mode-btn py-2 rounded-lg bg-studio-ivory text-studio-ink text-xs font-semibold transition-all">꽉 채우기</button>
+              <button type="button" data-fit="contain" class="fit-mode-btn py-2 rounded-lg text-studio-muted hover:text-studio-ivory text-xs font-medium transition-all">화면에 맞게 축소</button>
+            </div>
+            <p id="fitModeDesc" class="text-[11px] text-studio-dim leading-relaxed px-0.5">
+              미리보기 화면을 직접 드래그하거나 카드 슬라이더로 위치를 조정할 수 있어요.
+            </p>
+          </div>
+
+          <!-- 알약형 효과 칩 (필름 스튜디오 스타일) -->
+          <div class="space-y-2">
+            <h2 class="text-xs font-medium text-studio-muted">효과</h2>
+            <div class="flex flex-wrap gap-2">
+              <label class="cursor-pointer select-none">
+                <input id="kenBurnsToggle" type="checkbox" checked class="sr-only peer" />
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs border border-studio-line bg-studio-card text-studio-muted transition-all peer-checked:border-studio-amber/80 peer-checked:bg-studio-amber/15 peer-checked:text-studio-ivory">
+                  줌 효과
+                </span>
               </label>
-              <label class="flex items-center justify-between px-3.5 py-3 cursor-pointer">
-                <span class="text-[13px] text-white">필름 그레인 질감</span>
-                <input id="grainToggle" type="checkbox" checked class="ios-switch" />
+              <label class="cursor-pointer select-none">
+                <input id="grainToggle" type="checkbox" checked class="sr-only peer" />
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs border border-studio-line bg-studio-card text-studio-muted transition-all peer-checked:border-studio-amber/80 peer-checked:bg-studio-amber/15 peer-checked:text-studio-ivory">
+                  필름 그레인
+                </span>
               </label>
-              <label class="flex items-center justify-between px-3.5 py-3 cursor-pointer">
-                <span class="text-[13px] text-white">날짜 스탬프</span>
-                <input id="dateStampToggle" type="checkbox" checked class="ios-switch" />
+              <label class="cursor-pointer select-none">
+                <input id="dateStampToggle" type="checkbox" checked class="sr-only peer" />
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs border border-studio-line bg-studio-card text-studio-muted transition-all peer-checked:border-studio-amber/80 peer-checked:bg-studio-amber/15 peer-checked:text-studio-ivory">
+                  날짜 스탬프
+                </span>
               </label>
-              <label class="flex items-center justify-between px-3.5 py-3 cursor-pointer">
-                <span class="text-[13px] text-white">한 줄 자막</span>
-                <input id="subtitleToggle" type="checkbox" checked class="ios-switch" />
+              <label class="cursor-pointer select-none">
+                <input id="subtitleToggle" type="checkbox" checked class="sr-only peer" />
+                <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs border border-studio-line bg-studio-card text-studio-muted transition-all peer-checked:border-studio-amber/80 peer-checked:bg-studio-amber/15 peer-checked:text-studio-ivory">
+                  한 줄 자막
+                </span>
               </label>
             </div>
           </div>
 
           <!-- 저장 파일 형식 -->
-          <div class="space-y-2">
-            <h2 class="px-1 text-[11px] font-semibold uppercase tracking-wider text-ios-sub">저장 형식</h2>
-            <div class="rounded-2xl bg-ios-card border border-white/[0.08] p-3">
-              <div class="grid grid-cols-2 p-1 rounded-xl bg-black/50 gap-1">
-                <button type="button" data-export-format="auto" class="export-format-btn py-1.5 rounded-lg bg-[#3A3A3C] text-white text-xs font-semibold transition-all">MP4 우선</button>
-                <button type="button" data-export-format="webm" class="export-format-btn py-1.5 rounded-lg text-ios-sub hover:text-white text-xs font-medium transition-all">WebM 안정</button>
-              </div>
+          <div class="space-y-2 pt-1">
+            <h2 class="text-xs font-medium text-studio-muted">저장 형식</h2>
+            <div class="grid grid-cols-2 p-1 rounded-xl bg-studio-card border border-studio-line gap-1">
+              <button type="button" data-export-format="auto" class="export-format-btn py-1.5 rounded-lg bg-studio-elevated text-studio-ivory border border-studio-lineStrong text-xs font-medium transition-all">MP4 우선</button>
+              <button type="button" data-export-format="webm" class="export-format-btn py-1.5 rounded-lg text-studio-muted hover:text-studio-ivory border border-transparent text-xs font-medium transition-all">WebM 안정</button>
             </div>
           </div>
         </div>
@@ -446,58 +454,54 @@
         <!-- 3. 음악 탭 -->
         <div id="tab-music" class="tab-panel hidden space-y-5">
           <div class="space-y-2">
-            <div class="flex items-center justify-between px-1">
-              <h2 class="text-[11px] font-semibold uppercase tracking-wider text-ios-sub">배경음악</h2>
-              <button id="bgmPreviewBtn" type="button" class="px-3 py-1 rounded-full bg-white/[0.09] hover:bg-white/[0.16] text-white text-[11px] font-medium inline-flex items-center gap-1.5 transition-all">
-                <span id="bgmPreviewIcon">▶</span>
+            <div class="flex items-center justify-between">
+              <h2 class="text-xs font-medium text-studio-muted">배경음악</h2>
+              <button id="bgmPreviewBtn" type="button" class="px-3 py-1 rounded-full border border-studio-lineStrong bg-studio-card hover:bg-studio-elevated text-studio-ivory text-[11px] font-medium inline-flex items-center gap-1.5 transition-all">
+                <span id="bgmPreviewIcon" class="text-studio-amber">▶</span>
                 <span id="bgmPreviewLabel">미리듣기</span>
               </button>
             </div>
 
-            <div class="rounded-2xl bg-ios-card border border-white/[0.08] overflow-hidden divide-y divide-white/[0.07]">
-              <button type="button" data-bgm="piano" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-[13px] font-medium text-white bg-white/[0.06] transition-colors">
-                <span>🎹 잔잔한 피아노</span>
-                <span class="bgm-check text-ios-accent text-xs font-bold">✓</span>
+            <div class="rounded-xl bg-studio-card border border-studio-line overflow-hidden divide-y divide-studio-line">
+              <button type="button" data-bgm="piano" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-xs font-medium text-studio-ivory bg-studio-amber/[0.08] transition-colors">
+                <span>피아노 · 잔잔한</span>
+                <span class="bgm-check text-studio-amber text-xs font-semibold">✓</span>
               </button>
-              <button type="button" data-bgm="orgel" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-[13px] font-normal text-ios-sub hover:text-white transition-colors">
-                <span>✨ 따뜻한 오르골</span>
-                <span class="bgm-check hidden text-ios-accent text-xs font-bold">✓</span>
+              <button type="button" data-bgm="orgel" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-xs font-normal text-studio-muted hover:text-studio-ivory transition-colors">
+                <span>오르골 · 따뜻한</span>
+                <span class="bgm-check hidden text-studio-amber text-xs font-semibold">✓</span>
               </button>
-              <button type="button" data-bgm="upbeat" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-[13px] font-normal text-ios-sub hover:text-white transition-colors">
-                <span>🎵 경쾌한 여행 팝</span>
-                <span class="bgm-check hidden text-ios-accent text-xs font-bold">✓</span>
+              <button type="button" data-bgm="upbeat" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-xs font-normal text-studio-muted hover:text-studio-ivory transition-colors">
+                <span>여행 팝 · 경쾌한</span>
+                <span class="bgm-check hidden text-studio-amber text-xs font-semibold">✓</span>
               </button>
-              <button type="button" data-bgm="none" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-[13px] font-normal text-ios-sub hover:text-white transition-colors">
-                <span>🔇 음악 없음</span>
-                <span class="bgm-check hidden text-ios-accent text-xs font-bold">✓</span>
+              <button type="button" data-bgm="none" class="bgm-btn w-full px-3.5 py-3 text-left flex items-center justify-between text-xs font-normal text-studio-muted hover:text-studio-ivory transition-colors">
+                <span>음악 없음</span>
+                <span class="bgm-check hidden text-studio-amber text-xs font-semibold">✓</span>
               </button>
-              <label for="bgmFileInput" class="bgm-btn w-full px-3.5 py-3 cursor-pointer flex items-center justify-between text-[13px] text-ios-blue hover:bg-white/[0.03] transition-colors">
-                <span>내 음원 파일 선택 (MP3 · M4A)</span>
-                <span class="bgm-check hidden text-ios-accent text-xs font-bold">✓</span>
+              <label for="bgmFileInput" class="bgm-btn w-full px-3.5 py-3 cursor-pointer flex items-center justify-between text-xs text-studio-amber hover:bg-white/[0.02] transition-colors">
+                <span>+ 내 음원 파일 불러오기 (MP3 · M4A)</span>
+                <span class="bgm-check hidden text-studio-amber text-xs font-semibold">✓</span>
                 <input id="bgmFileInput" type="file" accept="audio/*,.mp3,.wav,.m4a" class="hidden" />
               </label>
             </div>
-            <p id="customBgmName" class="hidden px-2 text-xs text-ios-accent truncate"></p>
+            <p id="customBgmName" class="hidden px-1 text-xs text-studio-amberSoft truncate"></p>
           </div>
 
-          <!-- 오디오 믹서 -->
-          <div class="space-y-2">
-            <h2 class="px-1 text-[11px] font-semibold uppercase tracking-wider text-ios-sub">볼륨 믹서</h2>
-            <div class="rounded-2xl bg-ios-card border border-white/[0.08] p-3.5 space-y-4">
-              <div class="space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-white font-medium">배경음악</span>
-                  <span id="bgmVolumeLabel" class="font-mono text-ios-sub">60%</span>
-                </div>
-                <input id="bgmVolumeSlider" type="range" min="0" max="100" value="60" class="ios-slider w-full" />
+          <!-- 소리 믹서 -->
+          <div class="space-y-2.5">
+            <h2 class="text-xs font-medium text-studio-muted">소리</h2>
+            <div class="rounded-xl bg-studio-card border border-studio-line p-3.5 space-y-4">
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-studio-muted w-14 shrink-0">음악</span>
+                <input id="bgmVolumeSlider" type="range" min="0" max="100" value="60" class="studio-slider flex-1" />
+                <span id="bgmVolumeLabel" class="font-mono text-[11px] text-studio-text w-9 text-right shrink-0">60%</span>
               </div>
 
-              <div class="pt-3 border-t border-white/[0.07] space-y-2">
-                <div class="flex items-center justify-between text-xs">
-                  <span class="text-white font-medium">동영상 원본 소리</span>
-                  <span id="videoMasterVolumeLabel" class="font-mono text-ios-sub">80%</span>
-                </div>
-                <input id="videoMasterVolumeSlider" type="range" min="0" max="100" value="80" class="ios-slider w-full" />
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-studio-muted w-14 shrink-0">원본음</span>
+                <input id="videoMasterVolumeSlider" type="range" min="0" max="100" value="80" class="studio-slider flex-1" />
+                <span id="videoMasterVolumeLabel" class="font-mono text-[11px] text-studio-text w-9 text-right shrink-0">80%</span>
               </div>
             </div>
           </div>
@@ -505,234 +509,244 @@
 
         <!-- 4. 타이틀 탭 -->
         <div id="tab-titles" class="tab-panel hidden space-y-4">
-          <div class="rounded-2xl bg-ios-card border border-white/[0.08] px-3.5 py-3 flex items-center justify-between">
+          <div class="rounded-xl bg-studio-card border border-studio-line px-3.5 py-3 flex items-center justify-between">
             <div>
-              <div class="text-[13px] font-medium text-white">오프닝 · 엔딩 카드</div>
-              <div class="text-[11px] text-ios-sub">영상의 시작과 끝에 문구 표시</div>
+              <div class="text-xs font-medium text-studio-ivory">오프닝 · 엔딩</div>
+              <div class="text-[11px] text-studio-dim mt-0.5">영상 시작과 끝에 타이틀 표시</div>
             </div>
-            <input id="introCardToggle" type="checkbox" checked class="ios-switch" />
+            <input id="introCardToggle" type="checkbox" checked class="studio-switch" />
           </div>
 
-          <div class="rounded-2xl bg-ios-card border border-white/[0.08] overflow-hidden divide-y divide-white/[0.07]">
-            <label class="block px-3.5 py-2.5">
-              <span class="block text-[11px] text-ios-sub mb-1">오프닝 제목</span>
-              <input id="mainTitleInput" type="text" value="우리의 계절, 그날의 기록" placeholder="오프닝 제목 입력" class="w-full bg-transparent text-[14px] text-white placeholder:text-white/25 focus:outline-none" />
+          <div class="space-y-3">
+            <label class="block space-y-1.5">
+              <span class="block text-[11px] text-studio-muted">시작 문구</span>
+              <input id="mainTitleInput" type="text" value="우리의 계절, 그날의 기록" placeholder="오프닝 제목 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-card border border-studio-line focus:border-studio-amber/70 text-[13px] text-studio-ivory placeholder:text-studio-dim focus:outline-none transition-colors" />
             </label>
-            <label class="block px-3.5 py-2.5">
-              <span class="block text-[11px] text-ios-sub mb-1">부제목</span>
-              <input id="subTitleInput" type="text" value="동근 & 예원" placeholder="이름 또는 부제목" class="w-full bg-transparent text-[14px] text-white placeholder:text-white/25 focus:outline-none" />
+            <label class="block space-y-1.5">
+              <span class="block text-[11px] text-studio-muted">부제목</span>
+              <input id="subTitleInput" type="text" value="동근 & 예원" placeholder="이름 또는 부제목" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-card border border-studio-line focus:border-studio-amber/70 text-[13px] text-studio-ivory placeholder:text-studio-dim focus:outline-none transition-colors" />
             </label>
-            <label class="block px-3.5 py-2.5">
-              <span class="block text-[11px] text-ios-sub mb-1">날짜 스탬프</span>
-              <input id="dateStampInput" type="text" value="2026. 12. 01" placeholder="2026. 12. 01" class="w-full bg-transparent text-[14px] text-white font-mono placeholder:text-white/25 focus:outline-none" />
+            <label class="block space-y-1.5">
+              <span class="block text-[11px] text-studio-muted">날짜 스탬프</span>
+              <input id="dateStampInput" type="text" value="2026. 12. 01" placeholder="2026. 12. 01" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-card border border-studio-line focus:border-studio-amber/70 text-[13px] text-studio-ivory font-mono placeholder:text-studio-dim focus:outline-none transition-colors" />
             </label>
-            <label class="block px-3.5 py-2.5">
-              <span class="block text-[11px] text-ios-sub mb-1">엔딩 문구</span>
-              <input id="endingMsgInput" type="text" value="함께여서 좋았던 모든 순간" placeholder="엔딩 문구 입력" class="w-full bg-transparent text-[14px] text-white placeholder:text-white/25 focus:outline-none" />
+            <label class="block space-y-1.5">
+              <span class="block text-[11px] text-studio-muted">끝 문구</span>
+              <input id="endingMsgInput" type="text" value="함께여서 좋았던 모든 순간" placeholder="엔딩 문구 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-card border border-studio-line focus:border-studio-amber/70 text-[13px] text-studio-ivory placeholder:text-studio-dim focus:outline-none transition-colors" />
             </label>
           </div>
         </div>
 
+      </div>
+
+      <!-- 좌측 하단 안심 문구 -->
+      <div class="px-4 py-3 border-t border-studio-line text-[11px] text-studio-dim flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 shrink-0 opacity-75" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V7a4 4 0 018 0v4" />
+        </svg>
+        <span>파일은 이 기기 밖으로 나가지 않아요</span>
       </div>
     </aside>
 
     <!-- 우측: 대형 프리뷰 & 타임라인 -->
     <section class="order-1 lg:order-2 lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
-      <div class="rounded-[24px] border border-white/[0.08] bg-ios-surface overflow-hidden">
-        <!-- 미니멀 상단 정보 바 -->
-        <div class="px-4 py-2.5 flex items-center justify-between text-[11px] text-ios-sub border-b border-white/[0.06]">
+      <div class="rounded-2xl border border-studio-line bg-studio-panel overflow-hidden">
+        <!-- 상단 미니멀 상태 바 -->
+        <div class="px-4 py-2.5 flex items-center justify-between text-[11px] text-studio-muted border-b border-studio-line">
           <div class="flex items-center gap-2 min-w-0">
-            <span id="currentThemeLabel" class="text-white/90 font-medium truncate">커플 여행</span>
-            <span id="scrubPreviewBadge" class="hidden px-2 py-0.5 rounded-full bg-ios-accent/20 text-ios-accent text-[10px] font-mono">구간 미리보기</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-studio-amber shrink-0"></span>
+            <span id="currentThemeLabel" class="text-studio-ivory font-medium truncate">커플 여행</span>
+            <span id="scrubPreviewBadge" class="hidden px-2 py-0.5 rounded-full bg-studio-amber/15 border border-studio-amber/40 text-studio-amberSoft text-[10px] font-mono">구간 미리보기</span>
           </div>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="fitModeBadge" class="hidden sm:inline text-ios-accent/90">드래그로 위치 조정</span>
-            <span class="text-white/20 hidden sm:inline">·</span>
-            <span id="ratioBadge">16:9</span>
-            <span class="text-white/20">·</span>
-            <span id="mediaSummaryBadge">사진 3 · 영상 1</span>
+          <div class="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+            <span id="fitModeBadge" class="hidden sm:inline font-sans text-studio-amber/90">드래그로 위치 조정</span>
+            <span class="text-studio-dim hidden sm:inline">·</span>
+            <span id="ratioBadge" class="text-studio-text/80">16:9</span>
+            <span class="text-studio-dim">·</span>
+            <span id="mediaSummaryBadge" class="font-sans">사진 3 · 영상 1</span>
           </div>
         </div>
 
         <!-- 캔버스 뷰포트 -->
-        <div class="canvas-stage relative w-full flex items-center justify-center p-3 sm:p-5 min-h-[240px] sm:min-h-[390px] lg:min-h-[470px]">
-          <canvas id="previewCanvas" class="max-w-full max-h-[58vh] w-auto h-auto rounded-2xl shadow-2xl ring-1 ring-white/10 object-contain touch-none"></canvas>
+        <div class="canvas-stage relative w-full flex items-center justify-center p-4 sm:p-6 min-h-[250px] sm:min-h-[400px] lg:min-h-[465px]">
+          <canvas id="previewCanvas" class="max-w-full max-h-[58vh] w-auto h-auto rounded-xl shadow-[0_20px_60px_rgba(0,0,0,0.75)] ring-1 ring-white/[0.08] object-contain touch-none"></canvas>
 
           <!-- 내보내기 진행 오버레이 -->
-          <div id="exportOverlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
-            <div class="w-10 h-10 rounded-full border-2 border-white/20 border-t-white animate-spin mb-4"></div>
-            <h3 class="text-sm sm:text-base font-semibold text-white mb-1">영상을 만들고 있어요</h3>
-            <p class="text-xs text-ios-sub mb-4">화면을 닫지 말고 잠시만 기다려 주세요</p>
-            <div class="w-full max-w-[240px] bg-white/15 rounded-full h-1.5 overflow-hidden mb-2">
-              <div id="exportProgressBar" class="bg-white h-full transition-all duration-150" style="width: 0%"></div>
+          <div id="exportOverlay" class="hidden absolute inset-0 bg-studio-bg/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center z-20">
+            <div class="w-10 h-10 rounded-full border-2 border-studio-lineStrong border-t-studio-amber animate-spin mb-4"></div>
+            <h3 class="text-sm sm:text-base font-medium text-studio-ivory mb-1">완성본을 만들고 있어요</h3>
+            <p class="text-xs text-studio-muted mb-4">화면을 닫지 말고 잠시만 기다려 주세요</p>
+            <div class="w-full max-w-[240px] bg-studio-elevated rounded-full h-1.5 overflow-hidden mb-2">
+              <div id="exportProgressBar" class="bg-studio-amber h-full transition-all duration-150" style="width: 0%"></div>
             </div>
-            <div class="flex items-center justify-between w-full max-w-[240px] text-[11px] font-mono text-ios-sub mb-5">
+            <div class="flex items-center justify-between w-full max-w-[240px] text-[11px] font-mono text-studio-muted mb-5">
               <span id="exportProgressText">0%</span>
               <span id="exportTimeText">00:00 / 00:00</span>
             </div>
-            <button id="cancelExportBtn" type="button" class="px-5 py-2 rounded-full bg-white/10 hover:bg-white/20 text-xs font-medium text-white transition-colors">
+            <button id="cancelExportBtn" type="button" class="px-5 py-2 rounded-lg border border-studio-lineStrong bg-studio-card hover:bg-studio-elevated text-xs font-medium text-studio-ivory transition-colors">
               취소
             </button>
           </div>
         </div>
 
-        <!-- 플레이어 컨트롤 + 시각적 타임라인 -->
-        <div class="px-4 sm:px-5 py-3.5 border-t border-white/[0.06] space-y-3.5">
+        <!-- 중앙 원형 플레이어 컨트롤 -->
+        <div class="px-4 sm:px-6 py-3.5 border-t border-studio-line bg-studio-panel space-y-3">
           <!-- 스크러버 -->
-          <div class="flex items-center gap-3">
-            <span id="currentTimeDisplay" class="text-[11px] font-mono text-ios-sub w-10 text-right shrink-0">00:00</span>
-            <input id="timelineSlider" type="range" min="0" max="1000" value="0" class="ios-slider flex-1" aria-label="재생 위치" />
-            <span id="totalTimeDisplay" class="text-[11px] font-mono text-ios-sub w-10 shrink-0">00:21</span>
-          </div>
+          <input id="timelineSlider" type="range" min="0" max="1000" value="0" class="studio-slider w-full" aria-label="재생 위치" />
 
-          <!-- 재생 버튼 & 현재 BGM -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2">
-              <button id="playPauseBtn" type="button" class="h-9 px-4 rounded-full bg-white hover:bg-neutral-200 text-black font-semibold text-xs inline-flex items-center gap-1.5 transition-all active:scale-95">
-                <svg id="playIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
-                <svg id="pauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-                </svg>
-                <span id="playPauseLabel">재생</span>
-              </button>
-
-              <button id="restartBtn" type="button" class="h-9 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-xs inline-flex items-center gap-1.5 transition-all active:scale-95" title="처음부터">
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
-                <span class="hidden sm:inline">처음부터</span>
-              </button>
-            </div>
-
-            <div class="px-3 py-1.5 rounded-full bg-white/[0.06] text-[11px] text-ios-sub inline-flex items-center gap-1.5 truncate max-w-[180px]">
-              <svg class="w-3 h-3 text-ios-accent shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+          <!-- 중앙 재생 버튼 + 타임코드 -->
+          <div class="flex items-center justify-center gap-4">
+            <button id="restartBtn" type="button" class="w-8 h-8 rounded-full hover:bg-studio-elevated text-studio-muted hover:text-studio-ivory inline-flex items-center justify-center transition-colors" title="처음부터">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
               </svg>
-              <span id="bgmStatusLabel" class="truncate text-white/80">잔잔한 피아노</span>
-            </div>
-          </div>
+            </button>
 
-          <!-- 시각적 타임라인 필름스트립 -->
-          <div class="pt-1">
-            <div class="flex items-center justify-between text-[11px] mb-2">
-              <span class="text-ios-sub font-medium">타임라인</span>
-              <span id="activeClipIndicator" class="font-mono text-ios-accent text-[11px]">오프닝</span>
-            </div>
-            <div id="timelineStoryboard" class="flex items-stretch gap-2 overflow-x-auto pb-1 scroll-smooth">
-              <!-- JS 동적 렌더링 -->
+            <button id="playPauseBtn" type="button" class="w-11 h-11 rounded-full bg-studio-ivory hover:bg-white text-studio-ink inline-flex items-center justify-center transition-all active:scale-95 shadow-lg" aria-label="재생 또는 일시정지">
+              <svg id="playIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
+              </svg>
+              <span id="playPauseLabel" class="sr-only">재생</span>
+            </button>
+
+            <div class="font-mono text-xs text-studio-muted tabular-nums min-w-[96px]">
+              <span id="currentTimeDisplay" class="text-studio-ivory">00:00</span>
+              <span class="text-studio-dim mx-1">/</span>
+              <span id="totalTimeDisplay">00:21</span>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- 미니멀 보안 안심 문구 -->
-      <p class="px-2 text-[11px] text-ios-sub/80 flex items-center gap-1.5">
-        <span>🔒</span>
-        <span>사진과 동영상은 서버로 전송되지 않고 내 기기 안에서만 안전하게 만들어집니다.</span>
-      </p>
+        <!-- 시각적 타임라인 & 오디오 트랙 바 -->
+        <div class="px-4 sm:px-6 py-3.5 border-t border-studio-line bg-studio-bg/50 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-studio-ivory font-medium">타임라인</span>
+              <span id="activeClipIndicator" class="font-mono text-studio-muted truncate">오프닝</span>
+            </div>
+            <span class="text-[11px] text-studio-dim hidden sm:inline">클립을 누르면 해당 구간으로 이동해요</span>
+          </div>
+
+          <div id="timelineStoryboard" class="flex items-stretch gap-2 overflow-x-auto pb-1 scroll-smooth">
+            <!-- JS 동적 렌더링 -->
+          </div>
+
+          <!-- BGM 트랙 바 -->
+          <div class="px-3 py-2 rounded-lg bg-studio-card/80 border border-studio-line flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0 text-studio-muted">
+              <svg class="w-3.5 h-3.5 text-studio-amber shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+              </svg>
+              <span id="bgmStatusLabel" class="truncate text-studio-text/85">피아노 · 잔잔한</span>
+            </div>
+            <span class="text-[10px] font-mono text-studio-dim shrink-0">BGM TRACK</span>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
-  <!-- iOS 시트 스타일 저장 모달 -->
+  <!-- 완성본 저장 모달 -->
   <div id="exportResultModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-6">
-    <div id="exportResultBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-md"></div>
-    <div class="relative z-10 w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] border border-white/[0.1] bg-[#1C1C1E] shadow-2xl p-5 sm:p-6 space-y-4">
-      <!-- 모바일 그랩 핸들 -->
-      <div class="w-10 h-1 rounded-full bg-white/20 mx-auto -mt-1 mb-1 sm:hidden"></div>
+    <div id="exportResultBackdrop" class="absolute inset-0 bg-black/80 backdrop-blur-md"></div>
+    <div class="relative z-10 w-full max-w-md max-h-[92vh] overflow-y-auto rounded-t-3xl sm:rounded-2xl border border-studio-lineStrong bg-studio-panel shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="w-10 h-1 rounded-full bg-studio-lineStrong mx-auto -mt-1 mb-1 sm:hidden"></div>
 
       <!-- 모달 헤더 -->
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0">
-          <h2 class="text-base font-semibold text-white">영상 완성</h2>
-          <p id="exportFileMeta" class="text-[11px] text-ios-sub mt-0.5 font-mono truncate">moment-film.mp4</p>
+          <h2 class="font-serif text-base font-medium text-studio-ivory">완성본이 준비되었습니다</h2>
+          <p id="exportFileMeta" class="text-[11px] text-studio-muted mt-0.5 font-mono truncate">moment-film.mp4</p>
         </div>
-        <button id="closeExportResultBtn" type="button" class="w-8 h-8 rounded-full bg-white/[0.1] hover:bg-white/[0.18] text-white/80 flex items-center justify-center transition-colors shrink-0" aria-label="닫기">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <button id="closeExportResultBtn" type="button" class="w-8 h-8 rounded-full bg-studio-card hover:bg-studio-elevated border border-studio-line text-studio-muted hover:text-studio-ivory flex items-center justify-center transition-colors shrink-0" aria-label="닫기">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
         </button>
       </div>
 
       <!-- 완성 영상 미리보기 -->
-      <div class="rounded-2xl overflow-hidden bg-black border border-white/[0.08]">
+      <div class="rounded-xl overflow-hidden bg-black border border-studio-line">
         <video id="exportedVideoPreview" controls playsinline class="w-full max-h-56 sm:max-h-60 object-contain bg-black"></video>
       </div>
 
       <!-- 길이 짧아짐 자동 감지 & 원클릭 WebM 안정 모드 재시도 -->
-      <div id="exportDurationWarnBox" class="hidden rounded-2xl border border-ios-red/40 bg-red-950/40 p-3.5 text-xs text-red-100 leading-relaxed space-y-2.5">
+      <div id="exportDurationWarnBox" class="hidden rounded-xl border border-studio-red/40 bg-red-950/35 p-3.5 text-xs text-red-100 leading-relaxed space-y-2.5">
         <p id="exportDurationWarnText"></p>
-        <button id="retryWebmExportBtn" type="button" class="w-full py-2.5 px-3 rounded-xl bg-white text-black font-semibold text-xs hover:bg-neutral-200 transition-colors">
+        <button id="retryWebmExportBtn" type="button" class="w-full py-2.5 px-3 rounded-lg bg-studio-ivory text-studio-ink font-semibold text-xs hover:bg-white transition-colors">
           안정 모드(WebM)로 전체 길이 다시 만들기
         </button>
       </div>
 
       <!-- 3가지 저장 방식 -->
       <div class="space-y-2">
-        <button id="shareExportBtn" type="button" class="w-full p-3.5 rounded-2xl bg-white hover:bg-neutral-200 text-black text-left flex items-center justify-between gap-3 transition-all active:scale-[0.99]">
+        <button id="shareExportBtn" type="button" class="w-full p-3.5 rounded-xl bg-studio-amber hover:bg-studio-amberSoft text-studio-ink text-left flex items-center justify-between gap-3 transition-all active:scale-[0.99]">
           <div class="flex items-center gap-3 min-w-0">
             <div class="w-9 h-9 rounded-full bg-black/10 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8M16 6l-4-4-4 4M12 2v13" />
               </svg>
             </div>
             <div class="min-w-0">
               <div class="text-[13px] font-semibold">사진첩 저장 · 공유하기</div>
-              <div class="text-[11px] text-black/65 truncate">아이폰 비디오 저장 · 갤럭시 공유</div>
+              <div class="text-[11px] text-studio-ink/70 truncate">아이폰 비디오 저장 · 갤럭시 공유</div>
             </div>
           </div>
-          <svg class="w-4 h-4 text-black/45 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-studio-ink/50 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </button>
 
-        <a id="downloadExportBtn" href="#" download class="w-full p-3.5 rounded-2xl bg-[#2C2C2E] hover:bg-[#3A3A3C] text-white text-left flex items-center justify-between gap-3 transition-all active:scale-[0.99]">
+        <a id="downloadExportBtn" href="#" download class="w-full p-3.5 rounded-xl bg-studio-card hover:bg-studio-elevated border border-studio-line text-studio-ivory text-left flex items-center justify-between gap-3 transition-all active:scale-[0.99]">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <div class="w-9 h-9 rounded-full bg-white/[0.06] text-studio-amber flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
               </svg>
             </div>
             <div class="min-w-0">
               <div class="text-[13px] font-medium">파일로 직접 다운로드</div>
-              <div id="downloadPathHint" class="text-[11px] text-ios-sub truncate">다운로드 폴더에 저장</div>
+              <div id="downloadPathHint" class="text-[11px] text-studio-muted truncate">다운로드 폴더에 저장</div>
             </div>
           </div>
-          <svg class="w-4 h-4 text-white/35 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-studio-dim shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </a>
 
-        <a id="openNewTabExportBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full p-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] text-white/90 text-left flex items-center justify-between gap-3 transition-all">
+        <a id="openNewTabExportBtn" href="#" target="_blank" rel="noopener noreferrer" class="w-full p-3 rounded-xl bg-studio-bg/60 hover:bg-studio-card border border-studio-line text-studio-text/90 text-left flex items-center justify-between gap-3 transition-all">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-8 h-8 rounded-full bg-white/[0.08] text-ios-sub flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-full bg-white/[0.05] text-studio-muted flex items-center justify-center shrink-0">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
               </svg>
             </div>
             <div class="min-w-0">
               <div class="text-xs font-medium">새 탭에서 영상 열기</div>
-              <div class="text-[11px] text-ios-sub truncate">저장이 안 될 때 길게 눌러 저장</div>
+              <div class="text-[11px] text-studio-dim truncate">저장이 안 될 때 길게 눌러 저장</div>
             </div>
           </div>
-          <svg class="w-4 h-4 text-white/30 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <svg class="w-4 h-4 text-studio-dim shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
           </svg>
         </a>
       </div>
 
       <!-- 카톡/인앱 브라우저에서 저장 안 될 때만 선택형 이동 버튼 표시 -->
-      <div id="exportEnvNotice" class="hidden rounded-2xl bg-white/[0.05] border border-white/[0.08] p-3.5 text-xs text-ios-sub leading-relaxed space-y-2.5">
+      <div id="exportEnvNotice" class="hidden rounded-xl bg-studio-card border border-studio-lineStrong p-3.5 text-xs text-studio-muted leading-relaxed space-y-2.5">
         <p id="exportEnvNoticeText"></p>
-        <button id="exportOpenExternalBtn" type="button" class="hidden w-full py-2.5 px-3 rounded-xl bg-ios-blue/20 hover:bg-ios-blue/30 text-ios-blue font-semibold text-xs transition-colors">
+        <button id="exportOpenExternalBtn" type="button" class="hidden w-full py-2.5 px-3 rounded-lg bg-studio-amber/15 hover:bg-studio-amber/25 border border-studio-amber/40 text-studio-amberSoft font-semibold text-xs transition-colors">
           기본 브라우저로 이동하기
         </button>
       </div>
 
       <!-- 저장 위치 가이드 -->
-      <div class="rounded-2xl bg-black/40 p-3.5 space-y-1.5 text-[11px] text-ios-sub leading-relaxed">
-        <p id="exportSaveFeedback" class="text-ios-accent font-medium hidden"></p>
+      <div class="rounded-xl bg-studio-bg/70 border border-studio-line p-3.5 space-y-1.5 text-[11px] text-studio-muted leading-relaxed">
+        <p id="exportSaveFeedback" class="text-studio-amberSoft font-medium hidden"></p>
         <p id="exportPlatformGuide"></p>
         <p id="exportWebmWarning" class="hidden text-amber-300/90">
           ※ 현재 기기에서 <strong class="font-semibold">.webm</strong> 형식으로 생성되어 사진첩에 바로 안 보일 수 있습니다. <strong class="font-semibold">내 파일 &gt; 다운로드</strong> 폴더에서 확인하거나 공유하기로 확인해 보세요.
@@ -744,7 +758,7 @@
   <!-- 숨겨진 동영상 풀 -->
   <div id="hiddenVideoPool" class="hidden" aria-hidden="true"></div>
 
-  <!-- iOS 토스트 컨테이너 -->
+  <!-- 토스트 컨테이너 -->
   <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
@@ -874,8 +888,8 @@
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
-      const colorClass = type === 'error' ? 'border-ios-red/40 text-red-200' : 'border-white/15 text-white';
-      toast.className = `px-4 py-2.5 rounded-full bg-[#2C2C2E]/95 backdrop-blur-xl border ${colorClass} text-xs font-medium shadow-2xl transition-all duration-300 opacity-0 translate-y-2 whitespace-nowrap max-w-[90vw] truncate`;
+      const colorClass = type === 'error' ? 'border-studio-red/50 text-red-200' : 'border-studio-lineStrong text-studio-ivory';
+      toast.className = `px-4 py-2.5 rounded-full bg-studio-elevated/95 backdrop-blur-xl border ${colorClass} text-xs font-medium shadow-2xl transition-all duration-300 opacity-0 translate-y-2 whitespace-nowrap max-w-[90vw] truncate`;
       toast.textContent = message;
       container.appendChild(toast);
 
@@ -1960,10 +1974,10 @@
         const introEl = document.createElement('button');
         introEl.type = 'button';
         introEl.dataset.jumpKind = 'intro';
-        introEl.className = 'storyboard-chip shrink-0 w-16 rounded-xl border border-white/[0.08] bg-ios-card hover:border-white/25 p-2 flex flex-col items-center justify-center text-center transition-all';
+        introEl.className = 'storyboard-chip shrink-0 w-16 rounded-lg border border-studio-line bg-studio-card hover:border-studio-lineStrong p-2 flex flex-col items-center justify-center text-center transition-all';
         introEl.innerHTML = `
-          <span class="text-[10px] font-semibold text-white">오프닝</span>
-          <span class="text-[10px] font-mono text-ios-sub mt-0.5">${INTRO_DURATION.toFixed(1)}s</span>
+          <span class="text-[10px] font-medium text-studio-ivory">오프닝</span>
+          <span class="text-[10px] font-mono text-studio-dim mt-0.5">${INTRO_DURATION.toFixed(1)}s</span>
         `;
         timelineStoryboardEl.appendChild(introEl);
       }
@@ -1974,7 +1988,7 @@
         const chip = document.createElement('button');
         chip.type = 'button';
         chip.dataset.jumpIdx = index;
-        chip.className = 'storyboard-chip shrink-0 w-24 rounded-xl border border-white/[0.08] bg-ios-card hover:border-white/25 overflow-hidden text-left transition-all flex flex-col';
+        chip.className = 'storyboard-chip shrink-0 w-24 rounded-lg border border-studio-line bg-studio-card hover:border-studio-lineStrong overflow-hidden text-left transition-all flex flex-col';
 
         const subInfo = isVideo
           ? `${item.trimStart.toFixed(1)}~${item.trimEnd.toFixed(1)}s`
@@ -1983,12 +1997,12 @@
         chip.innerHTML = `
           <div class="relative w-full h-11 bg-black overflow-hidden">
             <img src="${item.thumbUrl}" alt="#${index + 1}" class="w-full h-full object-cover" />
-            <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded-full bg-black/65 backdrop-blur-sm text-[9px] font-semibold text-white">#${index + 1}</span>
-            <span class="absolute top-1 right-1 px-1.5 py-0.2 rounded-full text-[9px] font-semibold ${isVideo ? 'bg-ios-blue/90 text-white' : 'bg-white/90 text-black'}">${isVideo ? '영상' : '사진'}</span>
+            <span class="absolute top-1 left-1 px-1.5 py-0.2 rounded bg-black/70 text-[9px] font-mono text-studio-ivory">#${index + 1}</span>
+            <span class="absolute top-1 right-1 px-1.5 py-0.2 rounded text-[9px] font-medium ${isVideo ? 'bg-studio-amber/90 text-studio-ink' : 'bg-studio-ivory/90 text-studio-ink'}">${isVideo ? '영상' : '사진'}</span>
           </div>
-          <div class="px-1.5 py-1 flex items-center justify-between gap-1 bg-ios-card">
-            <span class="text-[10px] font-mono text-ios-sub truncate">${subInfo}</span>
-            <span class="text-[10px] font-mono text-white shrink-0">${outDur.toFixed(1)}s</span>
+          <div class="px-1.5 py-1 flex items-center justify-between gap-1 bg-studio-card">
+            <span class="text-[10px] font-mono text-studio-muted truncate">${subInfo}</span>
+            <span class="text-[10px] font-mono text-studio-ivory shrink-0">${outDur.toFixed(1)}s</span>
           </div>
         `;
         timelineStoryboardEl.appendChild(chip);
@@ -1998,10 +2012,10 @@
         const endEl = document.createElement('button');
         endEl.type = 'button';
         endEl.dataset.jumpKind = 'ending';
-        endEl.className = 'storyboard-chip shrink-0 w-16 rounded-xl border border-white/[0.08] bg-ios-card hover:border-white/25 p-2 flex flex-col items-center justify-center text-center transition-all';
+        endEl.className = 'storyboard-chip shrink-0 w-16 rounded-lg border border-studio-line bg-studio-card hover:border-studio-lineStrong p-2 flex flex-col items-center justify-center text-center transition-all';
         endEl.innerHTML = `
-          <span class="text-[10px] font-semibold text-white">엔딩</span>
-          <span class="text-[10px] font-mono text-ios-sub mt-0.5">${ENDING_DURATION.toFixed(1)}s</span>
+          <span class="text-[10px] font-medium text-studio-ivory">엔딩</span>
+          <span class="text-[10px] font-mono text-studio-dim mt-0.5">${ENDING_DURATION.toFixed(1)}s</span>
         `;
         timelineStoryboardEl.appendChild(endEl);
       }
@@ -2020,8 +2034,8 @@
         } else if (seg.kind === 'media') {
           const it = seg.item;
           activeClipIndicatorEl.textContent = it.type === 'video'
-            ? `#${seg.index + 1} 영상 (${it.trimStart.toFixed(1)}~${it.trimEnd.toFixed(1)}s)`
-            : `#${seg.index + 1} 사진`;
+            ? `클립 ${seg.index + 1} · 영상 (${it.trimStart.toFixed(1)}~${it.trimEnd.toFixed(1)}s)`
+            : `클립 ${seg.index + 1} · 사진`;
         } else {
           activeClipIndicatorEl.textContent = '미디어 없음';
         }
@@ -2035,11 +2049,11 @@
             (seg.kind === 'media' && chip.dataset.jumpIdx !== undefined && Number(chip.dataset.jumpIdx) === seg.index);
 
           if (isMatch) {
-            chip.classList.add('border-white', 'ring-1', 'ring-white/70');
-            chip.classList.remove('border-white/[0.08]');
+            chip.classList.add('border-studio-amber', 'ring-1', 'ring-studio-amber/60');
+            chip.classList.remove('border-studio-line');
           } else {
-            chip.classList.remove('border-white', 'ring-1', 'ring-white/70');
-            chip.classList.add('border-white/[0.08]');
+            chip.classList.remove('border-studio-amber', 'ring-1', 'ring-studio-amber/60');
+            chip.classList.add('border-studio-line');
           }
         });
       }
@@ -2047,11 +2061,11 @@
       mediaListEl.querySelectorAll('[data-card-idx]').forEach(card => {
         const isMatch = seg.kind === 'media' && Number(card.dataset.cardIdx) === seg.index;
         if (isMatch) {
-          card.classList.add('border-white/40', 'bg-[#242426]');
-          card.classList.remove('border-white/[0.08]', 'bg-ios-card');
+          card.classList.add('border-studio-amber/75', 'bg-studio-elevated');
+          card.classList.remove('border-studio-line', 'bg-studio-card');
         } else {
-          card.classList.remove('border-white/40', 'bg-[#242426]');
-          card.classList.add('border-white/[0.08]', 'bg-ios-card');
+          card.classList.remove('border-studio-amber/75', 'bg-studio-elevated');
+          card.classList.add('border-studio-line', 'bg-studio-card');
         }
       });
     }
@@ -2094,7 +2108,12 @@
       document.getElementById('mediaListCount').textContent = `등록된 미디어 ${state.items.length}개`;
 
       const headerBadge = document.getElementById('headerDurationBadge');
-      if (headerBadge) headerBadge.querySelector('span').textContent = formatTime(total);
+      if (headerBadge) {
+        const spanEl = headerBadge.querySelector('span');
+        if (spanEl) spanEl.textContent = `총 ${formatTime(total)}`;
+        const clipEl = document.getElementById('headerClipCount');
+        if (clipEl) clipEl.textContent = `클립 ${state.items.length}개`;
+      }
 
       if (sampleCount > 0) {
         deleteSamplesBtn.disabled = false;
@@ -2181,18 +2200,20 @@
     }
 
     // =========================================================================
-    // 9. 구간 미리보기 · 안정 동영상 녹화 · 환경 대응
+    // 9. 구간 미리보기, 안정 녹화(exportVideo) 및 공유·저장 모달
     // =========================================================================
     function clearScrubPreview() {
-      state.scrubPreview = null;
-      if (scrubPreviewBadge) scrubPreviewBadge.classList.add('hidden');
+      if (state.scrubPreview) {
+        state.scrubPreview = null;
+        if (scrubPreviewBadge) scrubPreviewBadge.classList.add('hidden');
+      }
     }
 
     function previewVideoFrameAt(item, sourceTime) {
       if (state.isPlaying) togglePlay();
       state.scrubPreview = { item, sourceTime };
       if (scrubPreviewBadge) {
-        scrubPreviewBadge.textContent = `${sourceTime.toFixed(1)}s`;
+        scrubPreviewBadge.textContent = `구간 ${sourceTime.toFixed(1)}s`;
         scrubPreviewBadge.classList.remove('hidden');
       }
 
@@ -2203,90 +2224,93 @@
 
       if (item.videoEl) {
         const v = item.videoEl;
+        if (!v.paused) v.pause();
         const onSeeked = () => {
           v.removeEventListener('seeked', onSeeked);
           renderFrame(state.currentTime);
         };
         v.addEventListener('seeked', onSeeked);
-        v.currentTime = Math.max(0, Math.min(sourceTime, item.mediaDuration || sourceTime));
+        try {
+          v.currentTime = Math.max(0, Math.min(sourceTime, item.mediaDuration || sourceTime));
+        } catch (e) {
+          renderFrame(state.currentTime);
+        }
       }
     }
 
     function detectDevicePlatform() {
       const ua = navigator.userAgent || '';
-      const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-      const isAndroid = /Android/i.test(ua);
-      if (isIOS) return 'ios';
-      if (isAndroid) return 'android';
+      if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+      if (/Android/i.test(ua)) return 'android';
       return 'desktop';
     }
 
-    function detectRuntimeEnv() {
+    function detectBrowserEnv() {
       const ua = navigator.userAgent || '';
-      const platform = detectDevicePlatform();
       const isKakao = /KAKAOTALK/i.test(ua);
-      const isInAppBrowser = isKakao || /NAVER|Instagram|FBAN|FBAV|Line|DaumApps|Whale\/.*Mobile|SamsungBrowser.*CrossApp/i.test(ua);
-      let isSandboxed = false;
+      const isInApp = isKakao || /NAVER|Instagram|FBAN|FBAV|Line|DaumApps|Whale\/.*Mobile/i.test(ua);
+      let isIframe = false;
       try {
-        isSandboxed = window.self !== window.top;
+        isIframe = window.self !== window.top;
       } catch (e) {
-        isSandboxed = true;
+        isIframe = true;
       }
-      const isRealHttpUrl = /^https?:\/\//i.test(window.location.href) && !/usercontent\.goog|about:srcdoc/i.test(window.location.href);
-      return { platform, isKakao, isInAppBrowser, isSandboxed, isRealHttpUrl };
+      return { isKakao, isInApp, isIframe, platform: detectDevicePlatform() };
     }
 
-    function copyToClipboard(text) {
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      textarea.style.top = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      let copied = false;
       try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        ta.setSelectionRange(0, text.length);
-        const ok = document.execCommand('copy');
-        document.body.removeChild(ta);
-        return ok;
+        copied = document.execCommand('copy');
       } catch (e) {
-        return false;
+        copied = false;
       }
+      document.body.removeChild(textarea);
+      return copied;
     }
 
     function openInExternalBrowser() {
-      const env = detectRuntimeEnv();
-      const targetUrl = window.location.href;
-      if (!env.isRealHttpUrl) {
-        showToast('웹사이트로 배포된 링크에서 기본 브라우저 열기가 작동합니다.');
-        return;
-      }
+      const url = window.location.href;
+      const env = detectBrowserEnv();
+
       if (env.isKakao) {
-        window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(targetUrl)}`;
+        window.location.href = `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
         return;
       }
       if (env.platform === 'android') {
-        const stripped = targetUrl.replace(/^https?:\/\//i, '');
-        const scheme = targetUrl.startsWith('https://') ? 'https' : 'http';
-        window.location.href = `intent://${stripped}#Intent;scheme=${scheme};package=com.android.chrome;end`;
+        const stripped = url.replace(/^https?:\/\//i, '');
+        window.location.href = `intent://${stripped}#Intent;scheme=https;action=android.intent.action.VIEW;end`;
         return;
       }
-      if (copyToClipboard(targetUrl)) {
-        showToast('주소가 복사되었습니다. Safari나 Chrome에서 열어주세요.');
+
+      if (copyTextToClipboard(url)) {
+        showToast('주소가 복사되었습니다. 사파리나 크롬 주소창에 붙여넣어 열어주세요.');
+      } else {
+        showToast('우측 상단 메뉴에서 "기본 브라우저로 열기"를 선택해 주세요.');
       }
     }
 
     async function shareAppLink() {
-      const env = detectRuntimeEnv();
-      if (env.isSandboxed || !env.isRealHttpUrl) {
-        showToast('GitHub Pages 등에 배포된 링크에서 친구에게 공유할 수 있어요.', 'error');
+      const url = window.location.href;
+      if (url.startsWith('blob:') || url.startsWith('about:')) {
+        showToast('배포된 웹사이트 주소에서 링크 공유가 작동합니다.', 'info');
         return;
       }
+
       const shareData = {
-        title: '모먼트 필름 — 감성 추억 영상 메이커',
-        text: '앱 설치 없이 사진·동영상으로 1분 만에 추억 영상을 만들어 보세요!',
-        url: window.location.href,
+        title: 'Moment Film — 감성 추억 영상 메이커',
+        text: '사진과 동영상으로 1분 만에 감성 추억 영상을 만들어 보세요.',
+        url,
       };
+
       if (navigator.share) {
         try {
           await navigator.share(shareData);
@@ -2295,28 +2319,158 @@
           if (err && err.name === 'AbortError') return;
         }
       }
-      if (copyToClipboard(window.location.href)) {
-        showToast('링크가 복사되었습니다. 카카오톡에 붙여넣어 보세요.');
+
+      if (copyTextToClipboard(url)) {
+        showToast('웹사이트 링크가 복사되었습니다. 카톡에 붙여넣어 공유해 보세요!');
       } else {
-        showToast('브라우저 주소창의 링크를 복사해 공유해 주세요.');
+        showToast('브라우저 주소창의 링크를 복사해 공유해 주세요.', 'error');
       }
     }
 
-    function formatFileSize(bytes) {
-      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
-      return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    function selectBestRecorderMimeType(formatPreference) {
+      if (typeof MediaRecorder === 'undefined') return '';
+      const mp4Candidates = [
+        'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+        'video/mp4;codecs=avc1,mp4a.40.2',
+        'video/mp4',
+      ];
+      const webmCandidates = [
+        'video/webm;codecs=vp9,opus',
+        'video/webm;codecs=vp8,opus',
+        'video/webm;codecs=vp8',
+        'video/webm',
+      ];
+
+      const ordered = formatPreference === 'webm'
+        ? [...webmCandidates, ...mp4Candidates]
+        : [...mp4Candidates, ...webmCandidates];
+
+      for (const mime of ordered) {
+        try {
+          if (MediaRecorder.isTypeSupported(mime)) return mime;
+        } catch (e) {}
+      }
+      return '';
+    }
+
+    function openExportResultModal(exportData) {
+      const modal = document.getElementById('exportResultModal');
+      const videoEl = document.getElementById('exportedVideoPreview');
+      const metaEl = document.getElementById('exportFileMeta');
+      const downloadBtn = document.getElementById('downloadExportBtn');
+      const openTabBtn = document.getElementById('openNewTabExportBtn');
+      const pathHintEl = document.getElementById('downloadPathHint');
+      const guideEl = document.getElementById('exportPlatformGuide');
+      const webmWarnEl = document.getElementById('exportWebmWarning');
+      const feedbackEl = document.getElementById('exportSaveFeedback');
+      const envNoticeEl = document.getElementById('exportEnvNotice');
+      const envNoticeTextEl = document.getElementById('exportEnvNoticeText');
+      const envExternalBtn = document.getElementById('exportOpenExternalBtn');
+      const durWarnBox = document.getElementById('exportDurationWarnBox');
+      const durWarnText = document.getElementById('exportDurationWarnText');
+
+      if (!modal || !exportData) return;
+
+      feedbackEl.classList.add('hidden');
+      durWarnBox.classList.add('hidden');
+
+      metaEl.textContent = `${exportData.fileName} · ${exportData.sizeMB}MB · ${exportData.ext.toUpperCase()}`;
+      videoEl.src = exportData.url;
+      videoEl.load();
+
+      downloadBtn.href = exportData.url;
+      downloadBtn.setAttribute('download', exportData.fileName);
+      openTabBtn.href = exportData.url;
+
+      // 실제 파일 길이 자동 검사 (모바일 MP4 헤더 잘림 감지)
+      videoEl.onloadedmetadata = () => {
+        const actualDur = videoEl.duration;
+        const expected = exportData.expectedDuration || 0;
+        if (isFinite(actualDur) && expected >= 5 && actualDur < expected * 0.72) {
+          durWarnText.innerHTML = `기기 인코더 특성으로 영상 길이가 <strong>${actualDur.toFixed(1)}초</strong>로 짧게 저장되었습니다 (목표 ${expected.toFixed(1)}초). 아래 버튼으로 전체 길이를 안정적으로 다시 만들 수 있어요.`;
+          durWarnBox.classList.remove('hidden');
+        }
+      };
+
+      const env = detectBrowserEnv();
+      if (env.platform === 'android') {
+        pathHintEl.textContent = '내 파일 > 다운로드 폴더에 저장';
+        guideEl.innerHTML = '<strong>갤럭시 저장 위치:</strong> 다운로드 후 <strong>[내 파일 &gt; 다운로드]</strong> 폴더에서 확인하거나, 위 <strong>사진첩 저장 · 공유하기</strong>로 바로 공유할 수 있어요.';
+      } else if (env.platform === 'ios') {
+        pathHintEl.textContent = '파일 앱 > 다운로드 폴더에 저장';
+        guideEl.innerHTML = '<strong>아이폰 저장 위치:</strong> 위 <strong>사진첩 저장 · 공유하기</strong>를 누른 뒤 <strong>[비디오 저장]</strong>을 선택하면 사진첩에 바로 들어갑니다.';
+      } else {
+        pathHintEl.textContent = 'PC 다운로드 폴더에 저장';
+        guideEl.innerHTML = '<strong>PC 저장 위치:</strong> 파일 다운로드 클릭 시 브라우저 기본 <strong>[다운로드]</strong> 폴더에 저장됩니다.';
+      }
+
+      if (exportData.ext === 'webm') {
+        webmWarnEl.classList.remove('hidden');
+      } else {
+        webmWarnEl.classList.add('hidden');
+      }
+
+      if (env.isInApp || env.isIframe) {
+        envNoticeEl.classList.remove('hidden');
+        if (env.isIframe) {
+          envNoticeTextEl.textContent = '현재 앱 미리보기 창에서는 보안 정책상 파일 저장이 제한될 수 있어요. 배포된 웹사이트 링크를 크롬·사파리에서 열면 바로 저장됩니다.';
+          envExternalBtn.classList.add('hidden');
+        } else {
+          envNoticeTextEl.textContent = '카카오톡 등 인앱 브라우저에서 저장이 안 되시나요? 기본 브라우저(크롬·삼성 인터넷·사파리)로 이동하면 사진첩에 바로 저장할 수 있어요.';
+          envExternalBtn.classList.remove('hidden');
+        }
+      } else {
+        envNoticeEl.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeExportResultModal() {
+      const modal = document.getElementById('exportResultModal');
+      const videoEl = document.getElementById('exportedVideoPreview');
+      if (videoEl) videoEl.pause();
+      if (modal) modal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    async function shareExportedVideo() {
+      const exp = state.lastExport;
+      if (!exp) return;
+
+      const feedbackEl = document.getElementById('exportSaveFeedback');
+      try {
+        const file = new File([exp.blob], exp.fileName, { type: exp.mimeType });
+        if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+          await navigator.share({
+            files: [file],
+            title: state.mainTitle || 'Moment Film',
+          });
+          feedbackEl.textContent = '✓ 공유 창에서 저장 또는 전송이 완료되었습니다.';
+          feedbackEl.classList.remove('hidden');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+
+      // 파일 공유 미지원 환경(PC 등)에서는 직접 다운로드로 폴백
+      const downloadBtn = document.getElementById('downloadExportBtn');
+      if (downloadBtn) downloadBtn.click();
+      showToast('이 브라우저는 직접 파일 공유를 지원하지 않아 파일 다운로드를 시작합니다.');
     }
 
     async function exportVideo() {
       if (state.isExporting) return;
-      const total = getTotalDuration();
-      if (total <= 0) {
+      const totalDuration = getTotalDuration();
+      if (totalDuration <= 0 || (state.items.length === 0 && !state.showIntroEnding)) {
         showToast('저장할 사진이나 동영상을 먼저 추가해 주세요.', 'error');
         return;
       }
 
-      if (typeof MediaRecorder === 'undefined') {
-        showToast('현재 브라우저에서는 동영상 녹화를 지원하지 않습니다.', 'error');
+      if (typeof MediaRecorder === 'undefined' || !canvas.captureStream) {
+        showToast('현재 브라우저에서는 동영상 저장을 지원하지 않습니다. 크롬이나 사파리를 이용해 주세요.', 'error');
         return;
       }
 
@@ -2333,325 +2487,149 @@
       exportOverlay.classList.remove('hidden');
       exportProgressBar.style.width = '0%';
       exportProgressText.textContent = '0%';
-      exportTimeText.textContent = `00:00 / ${formatTime(total)}`;
-
-      let recorder = null;
-      let exportTickTimer = null;
-      let recorderFailed = false;
-      const chunks = [];
-
-      const cleanupTimers = () => {
-        if (exportTickTimer) {
-          clearInterval(exportTickTimer);
-          exportTickTimer = null;
-        }
-      };
+      exportTimeText.textContent = `00:00 / ${formatTime(totalDuration)}`;
 
       try {
+        // 녹화 시작 전 모든 실제 동영상의 오디오 노드를 미리 연결 (중간 끊김 방지)
         ensureAudioContext();
-        for (const item of state.items) {
+        state.items.forEach(item => {
           if (item.type === 'video' && !item.isSynthetic && item.videoEl) {
             connectVideoAudioIfNeeded(item);
+            item.videoEl.pause();
             try {
-              item.videoEl.pause();
-              item.videoEl.currentTime = item.trimStart || 0;
+              item.videoEl.currentTime = item.trimStart;
             } catch (e) {}
           }
-        }
+        });
 
         startBgm(true);
+        renderFrame(0);
 
         const canvasStream = canvas.captureStream(30);
-        const videoTrack = canvasStream.getVideoTracks()[0];
         const tracks = [...canvasStream.getVideoTracks()];
         if (exportAudioDest && exportAudioDest.stream) {
-          exportAudioDest.stream.getAudioTracks().forEach(track => tracks.push(track));
+          tracks.push(...exportAudioDest.stream.getAudioTracks());
         }
         const combinedStream = new MediaStream(tracks);
 
-        const mp4Candidates = [
-          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
-          'video/mp4;codecs=avc1,mp4a.40.2',
-          'video/mp4',
-        ];
-        const webmCandidates = [
-          'video/webm;codecs=vp8,opus',
-          'video/webm;codecs=vp9,opus',
-          'video/webm',
-        ];
-        const candidates = state.exportFormat === 'webm'
-          ? webmCandidates
-          : [...mp4Candidates, ...webmCandidates];
+        const chosenMime = selectBestRecorderMimeType(state.exportFormat);
+        const recorderOptions = { videoBitsPerSecond: 4500000 };
+        if (chosenMime) recorderOptions.mimeType = chosenMime;
 
-        let chosenMime = '';
-        if (typeof MediaRecorder.isTypeSupported === 'function') {
-          for (const mime of candidates) {
-            if (MediaRecorder.isTypeSupported(mime)) {
-              chosenMime = mime;
-              break;
+        const recorder = new MediaRecorder(combinedStream, recorderOptions);
+        const chunks = [];
+
+        recorder.ondataavailable = (ev) => {
+          if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+        };
+
+        const stoppedPromise = new Promise((resolve, reject) => {
+          recorder.onstop = () => resolve();
+          recorder.onerror = (e) => reject(e.error || new Error('녹화 중 오류가 발생했습니다.'));
+        });
+
+        // 단일 버퍼 녹화 (모바일 크롬 MP4 2~3초 헤더 깨짐 방지)
+        recorder.start();
+
+        const startWallTs = performance.now();
+        await new Promise((resolve) => {
+          const step = () => {
+            if (state.exportCancelled) {
+              resolve();
+              return;
             }
-          }
+
+            const elapsed = (performance.now() - startWallTs) / 1000;
+            const clamped = Math.min(elapsed, totalDuration);
+            const pct = Math.min(100, Math.round((clamped / totalDuration) * 100));
+
+            exportProgressBar.style.width = `${pct}%`;
+            exportProgressText.textContent = `${pct}%`;
+            exportTimeText.textContent = `${formatTime(clamped)} / ${formatTime(totalDuration)}`;
+
+            syncVideosForTime(clamped, true);
+            renderFrame(clamped);
+
+            if (elapsed >= totalDuration) {
+              setTimeout(resolve, 180);
+              return;
+            }
+            requestAnimationFrame(step);
+          };
+          requestAnimationFrame(step);
+        });
+
+        pauseAllVideos();
+        stopBgm();
+        if (recorder.state !== 'inactive') {
+          recorder.stop();
         }
+        await stoppedPromise;
+        combinedStream.getTracks().forEach(tr => tr.stop());
 
-        const isMobile = detectDevicePlatform() !== 'desktop';
-        const targetBitrate = isMobile ? 2500000 : 4500000;
+        state.isExporting = false;
+        exportOverlay.classList.add('hidden');
 
-        try {
-          recorder = chosenMime
-            ? new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: targetBitrate })
-            : new MediaRecorder(combinedStream, { videoBitsPerSecond: targetBitrate });
-        } catch (recErr) {
-          recorder = new MediaRecorder(combinedStream);
+        if (state.exportCancelled) {
+          renderFrame(state.currentTime);
+          showToast('완성본 만들기가 취소되었습니다.');
+          return;
         }
 
         const finalMime = recorder.mimeType || chosenMime || 'video/webm';
-        const ext = finalMime.toLowerCase().includes('mp4') ? 'mp4' : 'webm';
+        const isMp4 = finalMime.toLowerCase().includes('mp4');
+        const ext = isMp4 ? 'mp4' : 'webm';
+        const blob = new Blob(chunks, { type: finalMime });
 
-        recorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) chunks.push(e.data);
+        if (state.lastExport && state.lastExport.url) {
+          URL.revokeObjectURL(state.lastExport.url);
+        }
+
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}-${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}`;
+        const fileName = `moment-film-${stamp}.${ext}`;
+        const url = URL.createObjectURL(blob);
+
+        state.lastExport = {
+          blob,
+          url,
+          fileName,
+          ext,
+          mimeType: finalMime,
+          sizeMB: (blob.size / (1024 * 1024)).toFixed(1),
+          expectedDuration: totalDuration,
         };
 
-        recorder.onerror = (ev) => {
-          console.error('MediaRecorder 오류:', ev);
-          recorderFailed = true;
-          cleanupTimers();
-          if (recorder && recorder.state !== 'inactive') {
-            try { recorder.stop(); } catch (e) {}
-          }
-        };
+        const reopenBtn = document.getElementById('reopenLastExportBtn');
+        if (reopenBtn) {
+          reopenBtn.classList.remove('hidden');
+          reopenBtn.classList.add('inline-flex');
+        }
 
-        recorder.onstop = () => {
-          cleanupTimers();
-          stopBgm();
-          pauseAllVideos();
-          state.isExporting = false;
-          exportOverlay.classList.add('hidden');
-          syncVideosForTime(state.currentTime, false);
-          renderFrame(state.currentTime);
-
-          if (state.exportCancelled) {
-            showToast('저장이 취소되었습니다.');
-            return;
-          }
-
-          if (recorderFailed || chunks.length === 0) {
-            showToast('녹화가 중단되었습니다. 테마 탭에서 WebM 안정 모드로 다시 시도해 주세요.', 'error');
-            return;
-          }
-
-          const blob = new Blob(chunks, { type: finalMime });
-          if (state.lastExport && state.lastExport.url) {
-            URL.revokeObjectURL(state.lastExport.url);
-          }
-          const url = URL.createObjectURL(blob);
-          const now = new Date();
-          const pad = (n) => String(n).padStart(2, '0');
-          const stamp = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
-          const fileName = `moment-film-${stamp}.${ext}`;
-
-          state.lastExport = {
-            blob,
-            url,
-            fileName,
-            ext,
-            mimeType: finalMime,
-            duration: total,
-            sizeBytes: blob.size,
-          };
-
-          openExportResultModal(state.lastExport);
-        };
-
-        // 단일 버퍼 녹화 (안드로이드 MP4 헤더 길이 깨짐 방지)
-        recorder.start();
-
-        const exportStartMs = performance.now();
-        let frameCounter = 0;
-        let finishing = false;
-
-        syncVideosForTime(0, true);
-        renderFrame(0);
-
-        const renderExportTick = () => {
-          if (state.exportCancelled || recorderFailed) {
-            cleanupTimers();
-            if (recorder && recorder.state !== 'inactive') {
-              try { recorder.stop(); } catch (e) {}
-            }
-            return;
-          }
-
-          const elapsed = (performance.now() - exportStartMs) / 1000;
-          const clamped = Math.min(elapsed, total);
-
-          syncVideosForTime(clamped, true);
-          renderFrame(clamped);
-
-          frameCounter++;
-          ctx.save();
-          ctx.fillStyle = frameCounter % 2 === 0 ? 'rgba(0,0,0,0.01)' : 'rgba(255,255,255,0.01)';
-          ctx.fillRect(canvas.width - 1, canvas.height - 1, 1, 1);
-          ctx.restore();
-          if (videoTrack && typeof videoTrack.requestFrame === 'function') {
-            try { videoTrack.requestFrame(); } catch (e) {}
-          }
-
-          const pct = Math.min(100, Math.round((clamped / total) * 100));
-          exportProgressBar.style.width = `${pct}%`;
-          exportProgressText.textContent = `${pct}%`;
-          exportTimeText.textContent = `${formatTime(clamped)} / ${formatTime(total)}`;
-
-          if (elapsed >= total && !finishing) {
-            finishing = true;
-            cleanupTimers();
-            setTimeout(() => {
-              if (recorder && recorder.state !== 'inactive') {
-                try { recorder.stop(); } catch (e) {}
-              }
-            }, 220);
-          }
-        };
-
-        exportTickTimer = setInterval(renderExportTick, 33);
+        renderFrame(state.currentTime);
+        openExportResultModal(state.lastExport);
       } catch (err) {
-        console.error('동영상 내보내기 오류:', err);
-        cleanupTimers();
-        stopBgm();
+        console.error('Export error:', err);
         pauseAllVideos();
+        stopBgm();
         state.isExporting = false;
         exportOverlay.classList.add('hidden');
-        showToast('동영상 생성 중 오류가 발생했습니다.', 'error');
-      }
-    }
-
-    function openExportResultModal(exp) {
-      const modal = document.getElementById('exportResultModal');
-      const videoEl = document.getElementById('exportedVideoPreview');
-      const metaEl = document.getElementById('exportFileMeta');
-      const downloadBtn = document.getElementById('downloadExportBtn');
-      const openNewTabBtn = document.getElementById('openNewTabExportBtn');
-      const downloadHint = document.getElementById('downloadPathHint');
-      const platformGuide = document.getElementById('exportPlatformGuide');
-      const webmWarning = document.getElementById('exportWebmWarning');
-      const feedbackEl = document.getElementById('exportSaveFeedback');
-      const reopenBtn = document.getElementById('reopenLastExportBtn');
-      const envNotice = document.getElementById('exportEnvNotice');
-      const envNoticeText = document.getElementById('exportEnvNoticeText');
-      const exportOpenExternalBtn = document.getElementById('exportOpenExternalBtn');
-      const durationWarnBox = document.getElementById('exportDurationWarnBox');
-      const durationWarnText = document.getElementById('exportDurationWarnText');
-
-      const env = detectRuntimeEnv();
-      const platform = env.platform;
-
-      if (durationWarnBox) durationWarnBox.classList.add('hidden');
-
-      videoEl.onloadedmetadata = () => {
-        const actualDur = videoEl.duration;
-        if (isFinite(actualDur) && actualDur > 0) {
-          metaEl.textContent = `${exp.fileName} · ${formatFileSize(exp.sizeBytes)} · ${formatTime(actualDur)}`;
-          if (exp.duration >= 6 && actualDur < exp.duration * 0.7) {
-            if (durationWarnText && durationWarnBox) {
-              durationWarnText.innerHTML = `<strong class="text-white">영상 길이가 짧게 기록되었습니다 (${actualDur.toFixed(1)}초 / 목표 ${Math.round(exp.duration)}초).</strong> 기기 MP4 인코더 호환성 문제일 수 있으니 아래 버튼으로 안정 모드(WebM)로 다시 만들어 보세요.`;
-              durationWarnBox.classList.remove('hidden');
-            }
-          }
-        }
-      };
-
-      videoEl.src = exp.url;
-      videoEl.load();
-      metaEl.textContent = `${exp.fileName} · ${formatFileSize(exp.sizeBytes)} · ${formatTime(exp.duration)}`;
-
-      downloadBtn.href = exp.url;
-      downloadBtn.setAttribute('download', exp.fileName);
-      openNewTabBtn.href = exp.url;
-
-      feedbackEl.classList.add('hidden');
-      feedbackEl.textContent = '';
-
-      if (env.isSandboxed && platform !== 'desktop') {
-        envNoticeText.innerHTML = `<strong class="text-white">저장이 안 되시나요?</strong> 앱 내 미리보기 화면에서는 보안상 파일 저장이 제한될 수 있습니다. 웹사이트 주소로 Safari/Chrome에서 열면 바로 저장됩니다.`;
-        exportOpenExternalBtn.classList.add('hidden');
-        envNotice.classList.remove('hidden');
-      } else if (env.isRealHttpUrl && env.isInAppBrowser) {
-        envNoticeText.innerHTML = `<strong class="text-white">저장이 안 되시나요?</strong> 카카오톡 내장 브라우저에서는 다운로드가 제한될 수 있어요. 기본 브라우저로 이동해 이용해 보세요.`;
-        exportOpenExternalBtn.textContent = platform === 'ios'
-          ? '주소 복사해서 Safari에서 열기'
-          : '기본 브라우저(크롬 / 삼성 인터넷)로 이동하기';
-        exportOpenExternalBtn.classList.remove('hidden');
-        envNotice.classList.remove('hidden');
-      } else {
-        envNotice.classList.add('hidden');
-      }
-
-      if (platform === 'ios') {
-        downloadHint.textContent = '파일 앱 > 다운로드 폴더에 저장';
-        platformGuide.innerHTML = `<strong class="text-white">아이폰 저장 팁:</strong> 위의 <strong class="text-ios-accent">사진첩 저장 · 공유하기</strong>를 누른 뒤 <strong class="text-white">‘비디오 저장’</strong>을 선택하면 사진 앱에 바로 저장됩니다.`;
-      } else if (platform === 'android') {
-        downloadHint.textContent = '내 파일 > 다운로드(Download) 폴더';
-        platformGuide.innerHTML = `<strong class="text-white">갤럭시 저장 팁:</strong> 직접 다운로드 후 <strong class="text-white">내 파일 앱 &gt; 다운로드</strong> 폴더에서 <code class="text-ios-accent">${exp.fileName}</code>을 확인하거나 공유하기로 카톡에 보내보세요.`;
-      } else {
-        downloadHint.textContent = 'PC 기본 다운로드(Downloads) 폴더';
-        platformGuide.innerHTML = `<strong class="text-white">PC 저장 팁:</strong> 파일로 직접 다운로드를 누르면 다운로드 폴더에 <code class="text-ios-accent">${exp.fileName}</code>이 저장됩니다.`;
-      }
-
-      if (exp.ext === 'webm') webmWarning.classList.remove('hidden');
-      else webmWarning.classList.add('hidden');
-
-      if (reopenBtn) {
-        reopenBtn.classList.remove('hidden');
-        reopenBtn.classList.add('inline-flex');
-      }
-
-      modal.classList.remove('hidden');
-    }
-
-    function closeExportResultModal() {
-      const modal = document.getElementById('exportResultModal');
-      const videoEl = document.getElementById('exportedVideoPreview');
-      if (videoEl && !videoEl.paused) videoEl.pause();
-      modal.classList.add('hidden');
-    }
-
-    async function shareExportedVideo() {
-      const exp = state.lastExport;
-      if (!exp) return;
-
-      const feedbackEl = document.getElementById('exportSaveFeedback');
-      const file = new File([exp.blob], exp.fileName, { type: exp.mimeType });
-
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
-            files: [file],
-            title: state.mainTitle || '모먼트 필름',
-            text: '모먼트 필름으로 만든 추억 영상입니다.',
-          });
-          feedbackEl.textContent = '✓ 공유 창을 열었습니다. 비디오 저장 또는 원하는 앱을 선택해 주세요.';
-          feedbackEl.classList.remove('hidden');
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-          feedbackEl.textContent = '⚠ 현재 환경에서는 공유 기능이 제한되어 있습니다. 아래 파일 다운로드를 이용해 주세요.';
-          feedbackEl.classList.remove('hidden');
-        }
-      } else {
-        feedbackEl.textContent = '⚠ 현재 브라우저에서는 시스템 공유를 지원하지 않습니다. 아래 파일로 직접 다운로드를 이용해 주세요.';
-        feedbackEl.classList.remove('hidden');
+        renderFrame(state.currentTime);
+        showToast('영상 생성 중 오류가 발생했습니다. WebM 안정 모드로 다시 시도해 보세요.', 'error');
       }
     }
 
     // =========================================================================
-    // 10. 미디어 리스트 UI 렌더링 (iOS 간결 카드)
+    // 10. 미디어 리스트 UI 렌더링 (웜 필름 스튜디오 카드)
     // =========================================================================
     function renderMediaList() {
       mediaListEl.innerHTML = '';
 
       if (state.items.length === 0) {
         mediaListEl.innerHTML = `
-          <div class="rounded-2xl border border-dashed border-white/15 bg-ios-card/50 p-6 text-center space-y-1">
-            <p class="text-xs font-medium text-white/80">등록된 미디어가 없어요</p>
-            <p class="text-[11px] text-ios-sub">위 버튼으로 사진이나 동영상을 추가해 보세요</p>
+          <div class="rounded-xl border border-dashed border-studio-lineStrong bg-studio-card/40 p-6 text-center space-y-1">
+            <p class="text-xs font-medium text-studio-ivory">등록된 미디어가 없어요</p>
+            <p class="text-[11px] text-studio-dim">위 영역으로 사진이나 동영상을 추가해 보세요</p>
           </div>
         `;
         renderTimelineStoryboard();
@@ -2662,50 +2640,50 @@
         const isVideo = item.type === 'video';
         const card = document.createElement('div');
         card.dataset.cardIdx = index;
-        card.className = 'rounded-2xl border border-white/[0.08] bg-ios-card p-3 space-y-2.5 transition-all cursor-pointer hover:border-white/20';
+        card.className = 'rounded-xl border border-studio-line bg-studio-card p-3 space-y-2.5 transition-all cursor-pointer hover:border-studio-lineStrong';
 
         const safeCaption = (item.caption || '').replace(/"/g, '&quot;');
         const sampleBadge = item.isSample
-          ? `<span class="px-1.5 py-0.5 rounded-full bg-white/[0.08] text-[10px] text-ios-sub">샘플</span>`
+          ? `<span class="px-1.5 py-0.5 rounded bg-white/[0.06] text-[10px] text-studio-muted">샘플</span>`
           : '';
 
         const posXVal = Math.round(item.posX ?? 50);
         const posYVal = Math.round(item.posY ?? 50);
         const positionControlsHTML = state.fitMode === 'cover'
           ? `
-            <div class="pt-2 border-t border-white/[0.07] space-y-1.5">
+            <div class="pt-2 border-t border-studio-line space-y-1.5">
               <div class="flex items-center justify-between text-[11px]">
-                <span class="text-ios-sub">화면 위치</span>
-                <button type="button" data-action="resetPos" data-idx="${index}" class="px-2 py-0.5 rounded-full bg-white/[0.08] hover:bg-white/[0.15] text-[10px] text-white/80 transition-colors">중앙</button>
+                <span class="text-studio-muted">화면 위치</span>
+                <button type="button" data-action="resetPos" data-idx="${index}" class="px-2 py-0.5 rounded border border-studio-line bg-studio-bg/60 hover:bg-studio-elevated text-[10px] text-studio-text/80 transition-colors">중앙</button>
               </div>
               <div class="grid grid-cols-2 gap-3">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] text-ios-sub shrink-0">좌우</span>
-                  <input type="range" min="0" max="100" step="1" value="${posXVal}" data-idx="${index}" data-field="posX" class="ios-slider flex-1" aria-label="좌우 위치" />
-                  <span class="pos-x-label text-[10px] font-mono text-ios-sub w-7 text-right shrink-0">${posXVal}%</span>
+                  <span class="text-[10px] text-studio-dim shrink-0">좌우</span>
+                  <input type="range" min="0" max="100" step="1" value="${posXVal}" data-idx="${index}" data-field="posX" class="studio-slider flex-1" aria-label="좌우 위치" />
+                  <span class="pos-x-label text-[10px] font-mono text-studio-muted w-7 text-right shrink-0">${posXVal}%</span>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] text-ios-sub shrink-0">상하</span>
-                  <input type="range" min="0" max="100" step="1" value="${posYVal}" data-idx="${index}" data-field="posY" class="ios-slider flex-1" aria-label="상하 위치" />
-                  <span class="pos-y-label text-[10px] font-mono text-ios-sub w-7 text-right shrink-0">${posYVal}%</span>
+                  <span class="text-[10px] text-studio-dim shrink-0">상하</span>
+                  <input type="range" min="0" max="100" step="1" value="${posYVal}" data-idx="${index}" data-field="posY" class="studio-slider flex-1" aria-label="상하 위치" />
+                  <span class="pos-y-label text-[10px] font-mono text-studio-muted w-7 text-right shrink-0">${posYVal}%</span>
                 </div>
               </div>
             </div>
           `
           : `
-            <div class="pt-1.5 border-t border-white/[0.06] flex items-center justify-between text-[11px] text-ios-sub">
+            <div class="pt-1.5 border-t border-studio-line flex items-center justify-between text-[11px] text-studio-muted">
               <span>화면에 맞게 축소 중</span>
-              <span class="text-[10px] text-ios-accent">원본 전체</span>
+              <span class="text-[10px] text-studio-amber">원본 전체</span>
             </div>
           `;
 
         let detailControlsHTML = '';
         if (!isVideo) {
           detailControlsHTML = `
-            <div class="pt-2 border-t border-white/[0.07] flex items-center gap-2.5">
-              <span class="text-[11px] text-ios-sub shrink-0">길이</span>
-              <input type="range" min="1.5" max="8" step="0.5" value="${item.duration}" data-idx="${index}" data-field="photoDuration" class="ios-slider flex-1" />
-              <span class="photo-dur-label text-[11px] font-mono text-white w-10 text-right shrink-0">${item.duration.toFixed(1)}초</span>
+            <div class="pt-2 border-t border-studio-line flex items-center gap-2.5">
+              <span class="text-[11px] text-studio-muted shrink-0">길이</span>
+              <input type="range" min="1.5" max="8" step="0.5" value="${item.duration}" data-idx="${index}" data-field="photoDuration" class="studio-slider flex-1" />
+              <span class="photo-dur-label text-[11px] font-mono text-studio-ivory w-10 text-right shrink-0">${item.duration.toFixed(1)}초</span>
             </div>
             ${positionControlsHTML}
           `;
@@ -2720,26 +2698,26 @@
 
           const stripFramesHTML = (item.stripFrames && item.stripFrames.length > 0)
             ? item.stripFrames.map(src => `<img src="${src}" alt="" class="w-1/6 h-full object-cover select-none pointer-events-none" />`).join('')
-            : `<div class="w-full h-full flex items-center justify-center text-[10px] text-ios-sub bg-black/60">프레임 불러오는 중...</div>`;
+            : `<div class="w-full h-full flex items-center justify-center text-[10px] text-studio-dim bg-black/60">프레임 불러오는 중...</div>`;
 
           const speedButtonsHTML = SPEED_PRESETS.map(sp => {
             const active = Math.abs(item.speed - sp) < 0.01;
-            return `<button type="button" data-action="setSpeed" data-idx="${index}" data-speed="${sp}" class="flex-1 py-1 rounded-lg text-[10px] font-mono transition-colors ${active ? 'bg-white text-black font-semibold' : 'bg-white/[0.06] text-ios-sub hover:text-white'}">${sp}x</button>`;
+            return `<button type="button" data-action="setSpeed" data-idx="${index}" data-speed="${sp}" class="flex-1 py-1 rounded-md text-[10px] font-mono transition-colors border ${active ? 'bg-studio-ivory text-studio-ink border-studio-ivory font-semibold' : 'bg-studio-bg/50 border-studio-line text-studio-muted hover:text-studio-ivory'}">${sp}x</button>`;
           }).join('');
 
           detailControlsHTML = `
-            <div class="pt-2 border-t border-white/[0.07] space-y-2.5">
+            <div class="pt-2 border-t border-studio-line space-y-2.5">
               <div class="flex items-center justify-between text-[11px]">
-                <span class="text-ios-sub">구간 <span class="opacity-70">(원본 ${maxDur.toFixed(1)}초)</span></span>
-                <span class="trim-range-text font-mono text-ios-accent">${item.trimStart.toFixed(1)}초 ~ ${item.trimEnd.toFixed(1)}초</span>
+                <span class="text-studio-muted">구간 <span class="text-studio-dim">(원본 ${maxDur.toFixed(1)}초)</span></span>
+                <span class="trim-range-text font-mono text-studio-amberSoft">${item.trimStart.toFixed(1)}초 ~ ${item.trimEnd.toFixed(1)}초</span>
               </div>
 
               <!-- 6프레임 필름스트립 -->
-              <div class="relative w-full h-11 rounded-xl overflow-hidden border border-white/10 bg-black flex">
+              <div class="relative w-full h-11 rounded-lg overflow-hidden border border-studio-lineStrong bg-black flex">
                 ${stripFramesHTML}
-                <div class="trim-mask-left absolute top-0 bottom-0 left-0 bg-black/70 pointer-events-none" style="width: ${leftPct}%;"></div>
-                <div class="trim-mask-right absolute top-0 bottom-0 right-0 bg-black/70 pointer-events-none" style="width: ${rightPct}%;"></div>
-                <div class="trim-frame-window absolute top-0 bottom-0 border-2 border-ios-accent rounded-sm pointer-events-none" style="left: ${leftPct}%; width: ${widthPct}%;"></div>
+                <div class="trim-mask-left absolute top-0 bottom-0 left-0 bg-black/75 pointer-events-none" style="width: ${leftPct}%;"></div>
+                <div class="trim-mask-right absolute top-0 bottom-0 right-0 bg-black/75 pointer-events-none" style="width: ${rightPct}%;"></div>
+                <div class="trim-frame-window absolute top-0 bottom-0 border-2 border-studio-amber rounded-sm pointer-events-none" style="left: ${leftPct}%; width: ${widthPct}%;"></div>
               </div>
 
               <!-- 듀얼 핸들 바 -->
@@ -2752,38 +2730,38 @@
 
               <!-- 시작/끝 숫자 입력 -->
               <div class="grid grid-cols-2 gap-2">
-                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/[0.07] text-[11px]">
-                  <span class="text-ios-sub">시작</span>
-                  <input type="number" min="0" max="${maxDur.toFixed(1)}" step="0.1" value="${item.trimStart.toFixed(1)}" data-idx="${index}" data-numtrim="start" class="w-12 bg-transparent text-right font-mono text-white focus:outline-none" />
+                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-bg/60 border border-studio-line text-[11px]">
+                  <span class="text-studio-dim">시작</span>
+                  <input type="number" min="0" max="${maxDur.toFixed(1)}" step="0.1" value="${item.trimStart.toFixed(1)}" data-idx="${index}" data-numtrim="start" class="w-12 bg-transparent text-right font-mono text-studio-ivory focus:outline-none" />
                 </label>
-                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-xl bg-black/40 border border-white/[0.07] text-[11px]">
-                  <span class="text-ios-sub">끝</span>
-                  <input type="number" min="0" max="${maxDur.toFixed(1)}" step="0.1" value="${item.trimEnd.toFixed(1)}" data-idx="${index}" data-numtrim="end" class="w-12 bg-transparent text-right font-mono text-white focus:outline-none" />
+                <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-studio-bg/60 border border-studio-line text-[11px]">
+                  <span class="text-studio-dim">끝</span>
+                  <input type="number" min="0" max="${maxDur.toFixed(1)}" step="0.1" value="${item.trimEnd.toFixed(1)}" data-idx="${index}" data-numtrim="end" class="w-12 bg-transparent text-right font-mono text-studio-ivory focus:outline-none" />
                 </label>
               </div>
 
               <!-- 배속 조절 -->
               <div class="space-y-2 pt-0.5">
                 <div class="flex items-center justify-between text-[11px]">
-                  <span class="text-ios-sub">속도</span>
-                  <span class="speed-readout font-mono text-white">${item.speed.toFixed(2).replace(/\.00$/, '.0')}x</span>
+                  <span class="text-studio-muted">속도</span>
+                  <span class="speed-readout font-mono text-studio-ivory">${item.speed.toFixed(2).replace(/\.00$/, '.0')}x</span>
                 </div>
                 <div class="flex items-center gap-1">
                   ${speedButtonsHTML}
                 </div>
-                <input type="range" min="0.25" max="3.0" step="0.05" value="${item.speed}" data-idx="${index}" data-field="speedSlider" class="ios-slider w-full" aria-label="재생 속도" />
-                <p class="output-summary text-[11px] text-ios-sub text-right">
-                  선택 ${selectedLen.toFixed(1)}초 ÷ ${item.speed.toFixed(2).replace(/\.00$/, '.0')}x = <strong class="text-ios-accent">최종 ${finalDur.toFixed(1)}초</strong>
+                <input type="range" min="0.25" max="3.0" step="0.05" value="${item.speed}" data-idx="${index}" data-field="speedSlider" class="studio-slider w-full" aria-label="재생 속도" />
+                <p class="output-summary text-[11px] text-studio-dim text-right">
+                  선택 ${selectedLen.toFixed(1)}초 ÷ ${item.speed.toFixed(2).replace(/\.00$/, '.0')}x = <strong class="text-studio-amberSoft">최종 ${finalDur.toFixed(1)}초</strong>
                 </p>
               </div>
 
               <!-- 원본 소리 -->
-              <div class="pt-2 border-t border-white/[0.07] flex items-center gap-2">
-                <button type="button" data-action="toggleMute" data-idx="${index}" class="px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 transition-colors ${item.muted ? 'bg-white/[0.06] text-ios-sub' : 'bg-white/15 text-white'}">
-                  ${item.muted ? '🔇 음소거' : '🔊 원본소리'}
+              <div class="pt-2 border-t border-studio-line flex items-center gap-2">
+                <button type="button" data-action="toggleMute" data-idx="${index}" class="px-2.5 py-1 rounded-full text-[11px] font-medium shrink-0 border transition-colors ${item.muted ? 'bg-studio-bg/50 border-studio-line text-studio-dim' : 'bg-studio-amber/15 border-studio-amber/40 text-studio-ivory'}">
+                  ${item.muted ? '원본음 꺼짐' : '원본음 켜짐'}
                 </button>
-                <input type="range" min="0" max="100" value="${clipVolPct}" data-idx="${index}" data-field="clipVolume" ${item.muted ? 'disabled' : ''} class="ios-slider flex-1 disabled:opacity-30" aria-label="동영상 개별 볼륨" />
-                <span class="clip-vol-label text-[10px] font-mono text-ios-sub w-8 text-right shrink-0">${clipVolPct}%</span>
+                <input type="range" min="0" max="100" value="${clipVolPct}" data-idx="${index}" data-field="clipVolume" ${item.muted ? 'disabled' : ''} class="studio-slider flex-1 disabled:opacity-30" aria-label="동영상 개별 볼륨" />
+                <span class="clip-vol-label text-[10px] font-mono text-studio-muted w-8 text-right shrink-0">${clipVolPct}%</span>
               </div>
               ${positionControlsHTML}
             </div>
@@ -2792,36 +2770,36 @@
 
         card.innerHTML = `
           <div class="flex items-start gap-2.5">
-            <div class="relative w-14 h-14 rounded-xl overflow-hidden bg-black border border-white/10 shrink-0">
+            <div class="relative w-14 h-14 rounded-lg overflow-hidden bg-black border border-studio-lineStrong shrink-0">
               <img src="${item.thumbUrl}" alt="#${index + 1}" class="w-full h-full object-cover" />
-              <span class="absolute top-1 left-1 px-1 rounded-full bg-black/70 text-[9px] font-semibold text-white">#${index + 1}</span>
+              <span class="absolute top-1 left-1 px-1 rounded bg-black/75 text-[9px] font-mono text-studio-ivory">#${index + 1}</span>
             </div>
 
             <div class="flex-1 min-w-0 space-y-2">
               <div class="flex items-center justify-between gap-1.5">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold shrink-0 ${isVideo ? 'bg-ios-blue/20 text-sky-300' : 'bg-white/10 text-white/90'}">${isVideo ? '영상' : '사진'}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-medium shrink-0 ${isVideo ? 'bg-studio-amber/15 text-studio-amberSoft border border-studio-amber/30' : 'bg-white/[0.06] text-studio-text/85 border border-studio-line'}">${isVideo ? '영상' : '사진'}</span>
                   ${sampleBadge}
                 </div>
 
                 <!-- 순서 스테퍼 + 삭제 -->
                 <div class="flex items-center gap-1 shrink-0">
-                  <div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-full bg-white/[0.06]">
-                    <span class="text-[10px] text-ios-sub pl-0.5 pr-0.5 select-none">순서</span>
-                    <button type="button" data-action="up" data-idx="${index}" ${index === 0 ? 'disabled' : ''} class="p-1 rounded-full hover:bg-white/10 text-white disabled:opacity-25" title="위로" aria-label="순서 위로">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
+                  <div class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-studio-bg/60 border border-studio-line">
+                    <span class="text-[10px] text-studio-dim pl-0.5 pr-0.5 select-none">순서</span>
+                    <button type="button" data-action="up" data-idx="${index}" ${index === 0 ? 'disabled' : ''} class="p-1 rounded hover:bg-studio-elevated text-studio-ivory disabled:opacity-25" title="위로" aria-label="순서 위로">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" /></svg>
                     </button>
-                    <button type="button" data-action="down" data-idx="${index}" ${index === state.items.length - 1 ? 'disabled' : ''} class="p-1 rounded-full hover:bg-white/10 text-white disabled:opacity-25" title="아래로" aria-label="순서 아래로">
-                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
+                    <button type="button" data-action="down" data-idx="${index}" ${index === state.items.length - 1 ? 'disabled' : ''} class="p-1 rounded hover:bg-studio-elevated text-studio-ivory disabled:opacity-25" title="아래로" aria-label="순서 아래로">
+                      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>
                     </button>
                   </div>
-                  <button type="button" data-action="delete" data-idx="${index}" class="w-6 h-6 rounded-full bg-white/[0.06] hover:bg-ios-red/20 hover:text-ios-red text-ios-sub flex items-center justify-center transition-colors" title="삭제" aria-label="삭제">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                  <button type="button" data-action="delete" data-idx="${index}" class="w-6 h-6 rounded-lg bg-studio-bg/60 border border-studio-line hover:border-studio-red/40 hover:text-studio-red text-studio-dim flex items-center justify-center transition-colors" title="삭제" aria-label="삭제">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                   </button>
                 </div>
               </div>
 
-              <input type="text" value="${safeCaption}" data-idx="${index}" data-field="caption" placeholder="한 줄 자막 입력..." class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/[0.07] focus:border-white/30 focus:outline-none text-xs text-white placeholder:text-white/25" />
+              <input type="text" value="${safeCaption}" data-idx="${index}" data-field="caption" placeholder="한 줄 자막 입력..." class="w-full px-3 py-1.5 rounded-lg bg-studio-bg/60 border border-studio-line focus:border-studio-amber/60 focus:outline-none text-xs text-studio-ivory placeholder:text-studio-dim" />
             </div>
           </div>
 
@@ -2878,7 +2856,7 @@
 
       const summary = card.querySelector('.output-summary');
       if (summary) {
-        summary.innerHTML = `선택 ${selectedLen.toFixed(1)}초 ÷ ${item.speed.toFixed(2).replace(/\.00$/, '.0')}x = <strong class="text-ios-accent">최종 ${finalDur.toFixed(1)}초</strong>`;
+        summary.innerHTML = `선택 ${selectedLen.toFixed(1)}초 ÷ ${item.speed.toFixed(2).replace(/\.00$/, '.0')}x = <strong class="text-studio-amberSoft">최종 ${finalDur.toFixed(1)}초</strong>`;
       }
 
       renderTimelineStoryboard();
@@ -3045,16 +3023,16 @@
     // =========================================================================
     // 12. 이벤트 리스너
     // =========================================================================
-    // iOS 세그먼트 탭 전환
+    // 스튜디오 4탭 전환
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const target = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach(b => {
-          b.classList.remove('bg-[#3A3A3C]', 'text-white', 'font-semibold', 'shadow-sm');
-          b.classList.add('text-ios-sub', 'font-medium');
+          b.classList.remove('border-studio-amber', 'text-studio-ivory', 'font-semibold');
+          b.classList.add('border-transparent', 'text-studio-muted', 'font-medium');
         });
-        btn.classList.add('bg-[#3A3A3C]', 'text-white', 'font-semibold', 'shadow-sm');
-        btn.classList.remove('text-ios-sub', 'font-medium');
+        btn.classList.add('border-studio-amber', 'text-studio-ivory', 'font-semibold');
+        btn.classList.remove('border-transparent', 'text-studio-muted', 'font-medium');
 
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`tab-${target}`).classList.remove('hidden');
@@ -3070,14 +3048,14 @@
     });
     dropZone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropZone.classList.add('border-white/40', 'bg-[#2C2C2E]');
+      dropZone.classList.add('border-studio-amber', 'bg-studio-elevated');
     });
     dropZone.addEventListener('dragleave', () => {
-      dropZone.classList.remove('border-white/40', 'bg-[#2C2C2E]');
+      dropZone.classList.remove('border-studio-amber', 'bg-studio-elevated');
     });
     dropZone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropZone.classList.remove('border-white/40', 'bg-[#2C2C2E]');
+      dropZone.classList.remove('border-studio-amber', 'bg-studio-elevated');
       handleMediaFiles(e.dataTransfer.files);
     });
 
@@ -3224,8 +3202,16 @@
       card.addEventListener('click', () => {
         state.theme = card.dataset.theme;
         document.getElementById('currentThemeLabel').textContent = THEMES[state.theme].name;
-        document.querySelectorAll('.theme-card .theme-check').forEach(c => c.classList.add('hidden'));
-        card.querySelector('.theme-check').classList.remove('hidden');
+        document.querySelectorAll('.theme-card').forEach(c => {
+          c.classList.remove('border-studio-amber', 'bg-studio-amber/[0.07]');
+          c.classList.add('border-studio-line', 'bg-studio-card');
+          const chk = c.querySelector('.theme-check');
+          if (chk) chk.classList.add('hidden');
+        });
+        card.classList.add('border-studio-amber', 'bg-studio-amber/[0.07]');
+        card.classList.remove('border-studio-line', 'bg-studio-card');
+        const activeChk = card.querySelector('.theme-check');
+        if (activeChk) activeChk.classList.remove('hidden');
         renderFrame(state.currentTime);
       });
     });
@@ -3235,11 +3221,11 @@
       btn.addEventListener('click', () => {
         state.ratio = btn.dataset.ratio;
         document.querySelectorAll('.ratio-btn').forEach(b => {
-          b.classList.remove('bg-[#3A3A3C]', 'text-white', 'font-semibold');
-          b.classList.add('text-ios-sub', 'font-medium');
+          b.classList.remove('bg-studio-ivory', 'text-studio-ink');
+          b.classList.add('text-studio-muted');
         });
-        btn.classList.add('bg-[#3A3A3C]', 'text-white', 'font-semibold');
-        btn.classList.remove('text-ios-sub', 'font-medium');
+        btn.classList.add('bg-studio-ivory', 'text-studio-ink');
+        btn.classList.remove('text-studio-muted');
         syncCanvasResolution();
       });
     });
@@ -3262,11 +3248,11 @@
       btn.addEventListener('click', () => {
         state.fitMode = btn.dataset.fit;
         document.querySelectorAll('.fit-mode-btn').forEach(b => {
-          b.classList.remove('bg-[#3A3A3C]', 'text-white', 'font-semibold');
-          b.classList.add('text-ios-sub', 'font-medium');
+          b.classList.remove('bg-studio-ivory', 'text-studio-ink', 'font-semibold');
+          b.classList.add('text-studio-muted', 'font-medium');
         });
-        btn.classList.add('bg-[#3A3A3C]', 'text-white', 'font-semibold');
-        btn.classList.remove('text-ios-sub', 'font-medium');
+        btn.classList.add('bg-studio-ivory', 'text-studio-ink', 'font-semibold');
+        btn.classList.remove('text-studio-muted', 'font-medium');
 
         const descEl = document.getElementById('fitModeDesc');
         if (descEl) {
@@ -3384,11 +3370,11 @@
       document.querySelectorAll('.export-format-btn').forEach(b => {
         const isMatch = b.dataset.exportFormat === state.exportFormat;
         if (isMatch) {
-          b.classList.add('bg-[#3A3A3C]', 'text-white', 'font-semibold');
-          b.classList.remove('text-ios-sub', 'font-medium');
+          b.classList.add('bg-studio-elevated', 'text-studio-ivory', 'border-studio-lineStrong');
+          b.classList.remove('text-studio-muted', 'border-transparent');
         } else {
-          b.classList.remove('bg-[#3A3A3C]', 'text-white', 'font-semibold');
-          b.classList.add('text-ios-sub', 'font-medium');
+          b.classList.remove('bg-studio-elevated', 'text-studio-ivory', 'border-studio-lineStrong');
+          b.classList.add('text-studio-muted', 'border-transparent');
         }
       });
     }
@@ -3409,6 +3395,8 @@
     });
     document.getElementById('mainTitleInput').addEventListener('input', (e) => {
       state.mainTitle = e.target.value;
+      const headerTitleEl = document.getElementById('headerProjectTitle');
+      if (headerTitleEl) headerTitleEl.textContent = state.mainTitle || '제목 없는 필름';
       renderFrame(state.currentTime);
     });
     document.getElementById('subTitleInput').addEventListener('input', (e) => {
@@ -3427,9 +3415,9 @@
     // BGM 선택 & 볼륨
     function updateBgmUI(selectedKey) {
       const labels = {
-        piano: '잔잔한 피아노',
-        orgel: '따뜻한 오르골',
-        upbeat: '경쾌한 여행 팝',
+        piano: '피아노 · 잔잔한',
+        orgel: '오르골 · 따뜻한',
+        upbeat: '여행 팝 · 경쾌한',
         none: '음악 없음',
         custom: state.customBgmFileName || '내 음원',
       };
@@ -3439,17 +3427,17 @@
         const isMatch = b.dataset.bgm === selectedKey || (selectedKey === 'custom' && !b.dataset.bgm);
         const checkEl = b.querySelector('.bgm-check');
         if (isMatch) {
-          b.classList.add('bg-white/[0.06]', 'font-medium');
+          b.classList.add('bg-studio-amber/[0.08]', 'font-medium');
           if (b.dataset.bgm) {
-            b.classList.add('text-white');
-            b.classList.remove('text-ios-sub');
+            b.classList.add('text-studio-ivory');
+            b.classList.remove('text-studio-muted');
           }
           if (checkEl) checkEl.classList.remove('hidden');
         } else {
-          b.classList.remove('bg-white/[0.06]', 'font-medium');
+          b.classList.remove('bg-studio-amber/[0.08]', 'font-medium');
           if (b.dataset.bgm) {
-            b.classList.remove('text-white');
-            b.classList.add('text-ios-sub');
+            b.classList.remove('text-studio-ivory');
+            b.classList.add('text-studio-muted');
           }
           if (checkEl) checkEl.classList.add('hidden');
         }
