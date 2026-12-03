@@ -210,8 +210,9 @@
       <div class="relative w-full bg-[#090807] flex items-center justify-center p-3 sm:p-5 min-h-[240px] sm:min-h-[360px] lg:min-h-[430px]">
         <div class="relative flex items-center justify-center w-full max-w-full">
           <canvas id="previewCanvas" class="rounded-lg shadow-2xl max-w-full max-h-[52vh] lg:max-h-[450px] w-auto h-auto bg-black select-none"></canvas>
-          <div id="scrubPreviewBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/75 border border-studio-amber/40 text-[10px] font-mono text-studio-amberSoft pointer-events-none">
-            구간 미리보기
+          <div id="scrubPreviewBadge" class="hidden absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/80 border border-studio-amber/50 text-[10px] font-mono text-studio-amberSoft flex items-center gap-2 shadow-lg">
+            <span id="scrubPreviewText">구간 미리보기</span>
+            <button id="closeScrubPreviewBtn" type="button" class="text-studio-muted hover:text-studio-ivory leading-none" title="구간 미리보기 닫기">✕</button>
           </div>
         </div>
       </div>
@@ -736,6 +737,7 @@
         currentTime: 0,
         lastFrameTs: 0,
         rafId: null,
+        selectedItemId: null,
         scrubPreview: null,
         lastExport: null,
       };
@@ -759,6 +761,8 @@
         dragHintBadge: $('dragHintBadge'),
         stageMediaSummary: $('stageMediaSummary'),
         scrubPreviewBadge: $('scrubPreviewBadge'),
+        scrubPreviewText: $('scrubPreviewText'),
+        closeScrubPreviewBtn: $('closeScrubPreviewBtn'),
         seekSlider: $('seekSlider'),
         currentTimeLabel: $('currentTimeLabel'),
         totalTimeLabel: $('totalTimeLabel'),
@@ -1825,7 +1829,8 @@
           if (item.type !== 'video' || item.isSynthetic || !item.videoEl) return;
           const v = item.videoEl;
           if (item === active) {
-            const target = Math.min(item.mediaDuration - 0.04, (item.trimStart || 0) + seg.localTime * (item.speed || 1));
+            const maxAllowed = Math.max(0, Math.min(item.trimEnd ?? item.mediaDuration, item.mediaDuration - 0.04));
+            const target = clamp((item.trimStart || 0) + seg.localTime * (item.speed || 1), 0, maxAllowed);
             if (Math.abs(v.playbackRate - (item.speed || 1)) > 0.01) v.playbackRate = item.speed || 1;
             if (shouldPlay) {
               connectVideoAudio(item);
@@ -1836,7 +1841,12 @@
             } else {
               if (!v.paused) v.pause();
               if (Math.abs(v.currentTime - target) > 0.06) {
-                try { v.currentTime = Math.max(0, target); } catch (e) {}
+                const redrawOnce = () => {
+                  v.removeEventListener('seeked', redrawOnce);
+                  if (!state.isPlaying && !state.scrubPreview) renderFrame(state.currentTime);
+                };
+                v.addEventListener('seeked', redrawOnce);
+                try { v.currentTime = Math.max(0, target); } catch (e) { v.removeEventListener('seeked', redrawOnce); }
               }
             }
           } else if (!v.paused) {
@@ -1945,193 +1955,333 @@
               </div>`;
           } else {
             btn.innerHTML = `
-              <img src="${seg.item.thumbUrl}" alt="" class="w-full h-full object-cover opacity-75 group-hover:opacity-95 transition-opacity" />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent p-1.5 flex flex-col justify-end">
-                <div class="flex items-center justify-between text-[9px] font-mono text-studio-ivory">
-                  <span>#${seg.index + 1}</span>
-                  <span>${seg.duration.toFixed(1)}s</span>
-                </div>
+              <img src="${seg.item.thumbUrl}" alt="" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent"></div>
+              <div class="absolute bottom-1 left-1.5 right-1.5 flex items-center justify-between text-[9px] font-mono text-studio-ivory">
+                <span>#${seg.index + 1}</span>
+                <span>${seg.duration.toFixed(1)}s</span>
               </div>`;
           }
 
-          btn.addEventListener('click', () => seekTo(seg.kind === 'intro' ? 0 : seg.start + 0.05));
+          btn.addEventListener('click', () => {
+            clearScrubPreview();
+            seekTo(seg.kind === 'intro' ? 0 : seg.start + 0.01);
+          });
           ui.timelineStoryboard.appendChild(btn);
         });
-
-        const imgCount = state.items.filter(i => i.type === 'image').length;
-        const vidCount = state.items.filter(i => i.type === 'video').length;
-        ui.headerClipCount.textContent = String(state.items.length);
-        ui.stageMediaSummary.textContent = `사진 ${imgCount} · 영상 ${vidCount}`;
-        ui.mediaCountText.textContent = `등록된 미디어 ${state.items.length}개`;
-
-        const sampleCount = state.items.filter(i => i.isSample).length;
-        ui.clearSamplesBtn.classList.toggle('hidden', sampleCount === 0);
-        ui.clearSamplesBtn.textContent = `기본 샘플 삭제하기 (${sampleCount})`;
 
         updateTimeUI();
       }
 
       function renderMediaList() {
+        const photos = state.items.filter(i => i.type === 'image').length;
+        const videos = state.items.filter(i => i.type === 'video').length;
+        const samples = state.items.filter(i => i.isSample).length;
+
+        ui.mediaCountText.textContent = `등록된 미디어 ${state.items.length}개`;
+        ui.headerClipCount.textContent = String(state.items.length);
+        ui.stageMediaSummary.textContent = `사진 ${photos} · 영상 ${videos}`;
+        ui.clearSamplesBtn.classList.toggle('hidden', samples === 0);
+        if (samples > 0) ui.clearSamplesBtn.textContent = `기본 샘플 삭제하기 (${samples})`;
+
         ui.mediaListContainer.innerHTML = '';
 
         if (state.items.length === 0) {
           ui.mediaListContainer.innerHTML = `
-            <div class="p-6 rounded-xl border border-studio-line bg-studio-card/40 text-center space-y-1">
-              <div class="text-xs text-studio-muted">아직 추가된 사진이나 동영상이 없어요</div>
-              <div class="text-[11px] text-studio-dim">위 버튼을 눌러 추억이 담긴 사진·영상을 추가해 보세요</div>
+            <div class="p-6 rounded-xl border border-studio-line bg-studio-card/50 text-center space-y-1">
+              <div class="text-xs text-studio-ivory font-medium">아직 등록된 사진이나 동영상이 없어요</div>
+              <div class="text-[11px] text-studio-dim">위 버튼을 눌러 추억이 담긴 사진·영상을 추가해 보세요.</div>
             </div>`;
           return;
         }
 
         state.items.forEach((item, index) => {
           const isVideo = item.type === 'video';
+          const isSelected = state.selectedItemId === item.id;
           const effDur = getClipDuration(item);
-          const moved = Math.abs((item.posX ?? 0.5) - 0.5) > 0.02 || Math.abs((item.posY ?? 0.5) - 0.5) > 0.02;
-
+          const moved = Math.abs((item.posX ?? 0.5) - 0.5) > 0.01 || Math.abs((item.posY ?? 0.5) - 0.5) > 0.01;
           let extraHtml = '';
+
           if (!isVideo) {
             extraHtml = `
-              <div class="space-y-1">
+              <div class="space-y-1 pt-0.5">
                 <div class="flex justify-between text-[10px]">
-                  <span class="text-studio-muted">보여줄 시간</span>
-                  <span class="font-mono text-studio-amberSoft dur-label">${formatSec(item.duration)}</span>
+                  <span class="text-studio-muted">재생 길이</span>
+                  <span class="font-mono text-studio-ivory dur-label">${formatSec(item.duration)}</span>
                 </div>
-                <input type="range" min="1.5" max="8" step="0.5" value="${item.duration}" class="studio-slider img-dur-slider" />
+                <input type="range" min="1.5" max="8" step="0.5" value="${item.duration}" ${isSelected ? '' : 'disabled'} class="studio-slider img-dur-slider" />
               </div>`;
           } else {
-            const strip = (item.filmstrip || []).map(src => `<img src="${src}" alt="" class="h-8 flex-1 object-cover min-w-0 opacity-80" />`).join('');
-            const speeds = CONFIG.speeds.map(sp => {
+            const totalDur = Math.max(0.5, item.mediaDuration || 1);
+            const startPct = clamp(((item.trimStart || 0) / totalDur) * 100, 0, 100);
+            const endPct = clamp(((item.trimEnd ?? totalDur) / totalDur) * 100, startPct, 100);
+            const frames = (item.filmstrip && item.filmstrip.length > 0)
+              ? item.filmstrip
+              : Array(6).fill(item.thumbUrl);
+            const framesHtml = frames
+              .map(src => `<img src="${src}" alt="" class="w-full h-full object-cover pointer-events-none select-none" />`)
+              .join('');
+
+            const speedBtnsHtml = CONFIG.speeds.map(sp => {
               const active = Math.abs((item.speed || 1) - sp) < 0.01;
-              return `<button type="button" data-speed="${sp}" class="speed-btn px-2 py-0.5 rounded-md font-mono text-[10px] border transition-colors ${active ? 'bg-studio-ivory text-studio-bg border-studio-ivory font-semibold' : 'bg-studio-bg text-studio-muted border-studio-line hover:text-studio-ivory'}">${sp}×</button>`;
+              return `<button type="button" data-speed="${sp}" class="speed-btn px-2 py-1 rounded-md font-mono text-[10px] border transition-colors ${active ? 'border-studio-amber bg-studio-amber/15 text-studio-amberSoft' : 'border-studio-line bg-studio-bg/70 text-studio-muted hover:text-studio-ivory'}">${sp}×</button>`;
             }).join('');
 
             extraHtml = `
-              <div class="space-y-2 pt-0.5">
-                ${strip ? `<div class="flex rounded-lg overflow-hidden border border-studio-line bg-black">${strip}</div>` : ''}
-                <div class="grid grid-cols-2 gap-2">
-                  <div class="space-y-1">
-                    <div class="flex justify-between text-[10px]">
-                      <span class="text-studio-muted">시작 구간</span>
-                      <span class="font-mono text-studio-ivory trim-start-label">${formatSec(item.trimStart)}</span>
-                    </div>
-                    <input type="range" min="0" max="${Math.max(0.5, item.mediaDuration - CONFIG.minTrimSec).toFixed(2)}" step="0.1" value="${item.trimStart}" class="studio-slider trim-start-slider" />
+              <div class="space-y-2.5 pt-1 border-t border-studio-line/70">
+                <div class="flex items-center justify-between gap-2 text-[10px]">
+                  <span class="text-studio-muted">구간 선택</span>
+                  <span class="font-mono text-studio-amberSoft trim-range-summary">${formatSec(item.trimStart)} ~ ${formatSec(item.trimEnd)} (${effDur.toFixed(1)}s)</span>
+                </div>
+
+                <!-- 6프레임 통합 필름스트립 (선택 시 시작 · 끝 핸들 + 구간 이동 활성화) -->
+                <div class="trim-strip relative h-14 rounded-lg overflow-hidden border border-studio-lineStrong bg-black select-none ${isSelected ? 'touch-none cursor-ew-resize' : ''}">
+                  <div class="grid grid-cols-6 w-full h-full">${framesHtml}</div>
+                  <div class="trim-mask-left absolute inset-y-0 left-0 bg-black/70 pointer-events-none" style="width:${startPct}%"></div>
+                  <div class="trim-mask-right absolute inset-y-0 right-0 bg-black/70 pointer-events-none" style="left:${endPct}%"></div>
+                  <div class="trim-active-box absolute inset-y-0 border-2 border-studio-amber ${isSelected ? 'cursor-grab active:cursor-grabbing' : ''}" style="left:${startPct}%; width:${Math.max(1.5, endPct - startPct)}%" title="선택 구간 드래그로 통째 이동"></div>
+                  <div class="trim-handle-start absolute inset-y-0 -translate-x-1/2 w-6 flex items-center justify-center ${isSelected ? 'cursor-ew-resize' : ''} z-10" style="left:${startPct}%" title="시작 위치 드래그">
+                    <span class="w-2.5 h-9 rounded-full bg-studio-amber border border-studio-bg shadow-md"></span>
                   </div>
-                  <div class="space-y-1">
-                    <div class="flex justify-between text-[10px]">
-                      <span class="text-studio-muted">끝 구간</span>
-                      <span class="font-mono text-studio-ivory trim-end-label">${formatSec(item.trimEnd)}</span>
-                    </div>
-                    <input type="range" min="${CONFIG.minTrimSec}" max="${item.mediaDuration.toFixed(2)}" step="0.1" value="${item.trimEnd}" class="studio-slider trim-end-slider" />
+                  <div class="trim-handle-end absolute inset-y-0 -translate-x-1/2 w-6 flex items-center justify-center ${isSelected ? 'cursor-ew-resize' : ''} z-10" style="left:${endPct}%" title="끝 위치 드래그">
+                    <span class="w-2.5 h-9 rounded-full bg-studio-amber border border-studio-bg shadow-md"></span>
                   </div>
                 </div>
-                <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <div class="flex items-center gap-1">${speeds}</div>
-                  <button type="button" class="mute-btn px-2 py-0.5 rounded-md text-[10px] border ${item.muted ? 'border-rose-500/40 bg-rose-500/10 text-rose-300' : 'border-studio-line bg-studio-bg text-studio-muted hover:text-studio-ivory'}">
-                    ${item.muted ? '음소거됨' : '원본음 켜짐'}
+
+                <!-- 배속 & 음소거 -->
+                <div class="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+                  <div class="flex items-center gap-1">${speedBtnsHtml}</div>
+                  <button type="button" class="mute-btn px-2.5 py-1 rounded-md text-[10px] border transition-colors ${item.muted ? 'border-rose-500/50 bg-rose-500/15 text-rose-300' : 'border-studio-line bg-studio-bg/70 text-studio-muted hover:text-studio-ivory'}">
+                    ${item.muted ? '음소거됨' : '소리 켜짐'}
                   </button>
                 </div>
               </div>`;
           }
 
           const card = document.createElement('div');
-          card.className = 'p-3 rounded-xl bg-studio-card border border-studio-line space-y-2.5';
+          card.className = `media-card p-3 rounded-xl bg-studio-card border space-y-2.5 transition-colors ${isSelected ? 'border-studio-amber ring-1 ring-studio-amber/60' : 'border-studio-line cursor-pointer'}`;
           card.innerHTML = `
             <div class="flex items-center gap-2.5">
-              <button type="button" class="jump-clip-btn relative w-14 h-10 rounded-lg overflow-hidden border border-studio-lineStrong shrink-0 bg-black">
-                <img src="${item.thumbUrl}" alt="" class="w-full h-full object-cover" />
-                <span class="absolute bottom-0.5 right-0.5 px-1 rounded bg-black/75 font-mono text-[8px] text-studio-ivory">${effDur.toFixed(1)}s</span>
+              <button type="button" class="thumb-jump-btn relative w-14 h-10 rounded-lg overflow-hidden border border-studio-lineStrong bg-black shrink-0 group" title="이 장면으로 이동">
+                <img src="${item.thumbUrl}" alt="" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                <span class="absolute top-0.5 left-0.5 px-1 rounded bg-black/75 font-mono text-[9px] text-studio-ivory">#${index + 1}</span>
               </button>
-              <div class="flex-1 min-w-0">
+
+              <div class="card-header-toggle flex-1 min-w-0 cursor-pointer">
                 <div class="flex items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded text-[9px] font-medium ${isVideo ? 'bg-studio-amber/15 text-studio-amberSoft' : 'bg-studio-elevated text-studio-muted'}">${isVideo ? '영상' : '사진'}</span>
-                  <span class="text-xs text-studio-ivory truncate">${escapeHtml(item.name)}</span>
+                  <span class="text-xs font-medium text-studio-ivory truncate">${escapeHtml(item.name)}</span>
                 </div>
-                <div class="text-[10px] text-studio-dim mt-0.5">클립 #${index + 1}${item.isSample ? ' · 샘플' : ''}</div>
+                <div class="flex items-center gap-2 mt-0.5 text-[10px] font-mono text-studio-dim">
+                  <span class="clip-eff-dur text-studio-muted">${effDur.toFixed(1)}s</span>
+                  ${moved ? '<button type="button" class="reset-pos-btn text-studio-amberSoft hover:underline">위치 초기화</button>' : ''}
+                </div>
               </div>
+
               <div class="flex items-center gap-1 shrink-0">
-                <button type="button" class="move-up-btn w-6 h-6 rounded-md bg-studio-bg hover:bg-studio-elevated border border-studio-line text-[10px] text-studio-muted hover:text-studio-ivory disabled:opacity-30" ${index === 0 ? 'disabled' : ''}>↑</button>
-                <button type="button" class="move-down-btn w-6 h-6 rounded-md bg-studio-bg hover:bg-studio-elevated border border-studio-line text-[10px] text-studio-muted hover:text-studio-ivory disabled:opacity-30" ${index === state.items.length - 1 ? 'disabled' : ''}>↓</button>
-                <button type="button" class="delete-item-btn w-6 h-6 rounded-md bg-studio-bg hover:bg-rose-950/70 border border-studio-line hover:border-rose-500/40 text-[10px] text-studio-muted hover:text-rose-300">✕</button>
+                <button type="button" class="move-up-btn w-6 h-6 rounded-md bg-studio-bg/80 hover:bg-studio-elevated border border-studio-line text-[10px] text-studio-muted hover:text-studio-ivory disabled:opacity-30" ${index === 0 ? 'disabled' : ''} title="위로">↑</button>
+                <button type="button" class="move-down-btn w-6 h-6 rounded-md bg-studio-bg/80 hover:bg-studio-elevated border border-studio-line text-[10px] text-studio-muted hover:text-studio-ivory disabled:opacity-30" ${index === state.items.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
+                <button type="button" class="delete-btn w-6 h-6 rounded-md bg-studio-bg/80 hover:bg-rose-950/60 border border-studio-line hover:border-rose-500/40 text-[10px] text-studio-muted hover:text-rose-300" title="삭제">✕</button>
               </div>
             </div>
-            ${extraHtml}
-            <div class="flex items-center gap-1.5">
-              <input type="text" value="${escapeHtml(item.caption || '')}" placeholder="이 장면에 들어갈 한 줄 자막 (선택)" class="caption-input flex-1 px-2.5 py-1.5 rounded-lg bg-studio-bg border border-studio-line focus:border-studio-amber focus:outline-none text-[11px] text-studio-ivory placeholder:text-studio-dim" />
-              ${moved ? `<button type="button" class="reset-pos-btn px-2 py-1.5 rounded-lg bg-studio-bg border border-studio-line text-[10px] text-studio-muted hover:text-studio-ivory shrink-0">위치 초기화</button>` : ''}
-            </div>`;
 
-          card.querySelector('.jump-clip-btn').addEventListener('click', () => {
-            const seg = getTimeline().segments.find(s => s.kind === 'item' && s.item === item);
-            if (seg) seekTo(seg.start + 0.05);
+            <div class="card-edit-body space-y-2.5 transition-opacity ${isSelected ? 'opacity-100' : 'opacity-65 pointer-events-none'}">
+              <input type="text" value="${escapeHtml(item.caption)}" ${isSelected ? '' : 'disabled'} placeholder="이 장면에 띄울 한 줄 자막 (선택)" class="caption-input w-full px-2.5 py-1.5 rounded-lg bg-studio-bg/80 border border-studio-line focus:border-studio-amber focus:outline-none text-[11px] text-studio-ivory placeholder:text-studio-dim" />
+              ${extraHtml}
+            </div>
+          `;
+
+          // 카드 탭으로 편집 모드 선택 / 상단 영역 재탭으로 선택 해제
+          card.addEventListener('click', () => {
+            if (state.selectedItemId !== item.id) {
+              state.selectedItemId = item.id;
+              renderMediaList();
+            }
           });
-          card.querySelector('.move-up-btn').addEventListener('click', () => {
+
+          card.querySelector('.card-header-toggle').addEventListener('click', (e) => {
+            if (e.target.closest('.reset-pos-btn')) return;
+            e.stopPropagation();
+            state.selectedItemId = (state.selectedItemId === item.id) ? null : item.id;
+            renderMediaList();
+          });
+
+          // 공통 카드 이벤트
+          card.querySelector('.thumb-jump-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const seg = getTimeline().segments.find(s => s.kind === 'item' && s.item === item);
+            if (seg) seekTo(seg.start + 0.01);
+          });
+
+          card.querySelector('.move-up-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
             if (index <= 0) return;
             [state.items[index - 1], state.items[index]] = [state.items[index], state.items[index - 1]];
             refreshAll();
           });
-          card.querySelector('.move-down-btn').addEventListener('click', () => {
+
+          card.querySelector('.move-down-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
             if (index >= state.items.length - 1) return;
-            [state.items[index], state.items[index + 1]] = [state.items[index + 1], state.items[index]];
+            [state.items[index + 1], state.items[index]] = [state.items[index], state.items[index + 1]];
             refreshAll();
           });
-          card.querySelector('.delete-item-btn').addEventListener('click', () => {
-            if (item.videoEl) { try { item.videoEl.pause(); } catch (e) {} }
-            if (item.srcUrl && item.srcUrl.startsWith('blob:')) URL.revokeObjectURL(item.srcUrl);
+
+          card.querySelector('.delete-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (state.selectedItemId === item.id) state.selectedItemId = null;
+            if (state.scrubPreview && state.scrubPreview.item === item) clearScrubPreview();
+            if (!item.isSample && item.srcUrl && item.srcUrl.startsWith('blob:')) {
+              try { URL.revokeObjectURL(item.srcUrl); } catch (err) {}
+            }
+            if (item.videoEl && !item.videoEl.paused) {
+              try { item.videoEl.pause(); } catch (err) {}
+            }
             state.items.splice(index, 1);
             state.currentTime = Math.min(state.currentTime, getTotalDuration());
             refreshAll();
           });
+
           card.querySelector('.caption-input').addEventListener('input', (e) => {
             item.caption = e.target.value;
             renderFrame(state.currentTime);
           });
-          const resetBtn = card.querySelector('.reset-pos-btn');
-          if (resetBtn) {
-            resetBtn.addEventListener('click', () => {
-              item.posX = 0.5; item.posY = 0.5;
-              renderMediaList();
-              renderFrame(state.currentTime);
+
+          const resetPosBtn = card.querySelector('.reset-pos-btn');
+          if (resetPosBtn) {
+            resetPosBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              item.posX = 0.5;
+              item.posY = 0.5;
+              refreshAll();
             });
           }
 
+          // 사진 vs 동영상 전용 이벤트
           if (!isVideo) {
-            const slider = card.querySelector('.img-dur-slider');
-            const label = card.querySelector('.dur-label');
-            slider.addEventListener('input', (e) => {
+            const durSlider = card.querySelector('.img-dur-slider');
+            const durLabel = card.querySelector('.dur-label');
+            const durBadge = card.querySelector('.clip-eff-dur');
+            durSlider.addEventListener('input', (e) => {
+              if (state.selectedItemId !== item.id) return;
               item.duration = parseFloat(e.target.value);
-              label.textContent = formatSec(item.duration);
+              durLabel.textContent = formatSec(item.duration);
+              durBadge.textContent = `${item.duration.toFixed(1)}s`;
               renderTimeline();
+              renderFrame(state.currentTime);
             });
           } else {
-            const sSlider = card.querySelector('.trim-start-slider');
-            const eSlider = card.querySelector('.trim-end-slider');
-            const sLabel = card.querySelector('.trim-start-label');
-            const eLabel = card.querySelector('.trim-end-label');
+            const totalDur = Math.max(0.5, item.mediaDuration || 1);
+            const minSpan = Math.min(CONFIG.minTrimSec, totalDur * 0.25);
+            const stripEl = card.querySelector('.trim-strip');
+            const maskLeft = card.querySelector('.trim-mask-left');
+            const maskRight = card.querySelector('.trim-mask-right');
+            const activeBox = card.querySelector('.trim-active-box');
+            const handleStart = card.querySelector('.trim-handle-start');
+            const handleEnd = card.querySelector('.trim-handle-end');
+            const rangeSummary = card.querySelector('.trim-range-summary');
+            const durBadge = card.querySelector('.clip-eff-dur');
 
-            sSlider.addEventListener('input', (e) => {
-              let v = parseFloat(e.target.value);
-              if (v > item.trimEnd - CONFIG.minTrimSec) { v = Math.max(0, item.trimEnd - CONFIG.minTrimSec); sSlider.value = v; }
-              item.trimStart = v;
-              sLabel.textContent = formatSec(v);
-              startScrubPreview(item, v);
+            const syncTrimUI = () => {
+              const sp = clamp((item.trimStart / totalDur) * 100, 0, 100);
+              const ep = clamp((item.trimEnd / totalDur) * 100, sp, 100);
+              const curEff = getClipDuration(item);
+              maskLeft.style.width = `${sp}%`;
+              maskRight.style.left = `${ep}%`;
+              activeBox.style.left = `${sp}%`;
+              activeBox.style.width = `${Math.max(1.5, ep - sp)}%`;
+              handleStart.style.left = `${sp}%`;
+              handleEnd.style.left = `${ep}%`;
+              rangeSummary.textContent = `${formatSec(item.trimStart)} ~ ${formatSec(item.trimEnd)} (${curEff.toFixed(1)}s)`;
+              durBadge.textContent = `${curEff.toFixed(1)}s`;
               renderTimeline();
-            });
-            sSlider.addEventListener('change', clearScrubPreview);
+            };
 
-            eSlider.addEventListener('input', (e) => {
-              let v = parseFloat(e.target.value);
-              if (v < item.trimStart + CONFIG.minTrimSec) { v = Math.min(item.mediaDuration, item.trimStart + CONFIG.minTrimSec); eSlider.value = v; }
-              item.trimEnd = v;
-              eLabel.textContent = formatSec(v);
-              startScrubPreview(item, v);
-              renderTimeline();
+            const setTrimStart = (raw) => {
+              const v = clamp(raw, 0, Math.max(0, item.trimEnd - minSpan));
+              item.trimStart = Math.round(v * 20) / 20;
+              syncTrimUI();
+              startScrubPreview(item, item.trimStart, '시작 화면');
+            };
+
+            const setTrimEnd = (raw) => {
+              const v = clamp(raw, Math.min(totalDur, item.trimStart + minSpan), totalDur);
+              item.trimEnd = Math.round(v * 20) / 20;
+              syncTrimUI();
+              startScrubPreview(item, item.trimEnd, '끝 화면');
+            };
+
+            // 필름스트립 하나로 시작·끝 핸들 조절 및 선택 구간 통째 이동 (마우스 · 터치)
+            const beginStripDrag = (mode, startClientX) => {
+              if (state.selectedItemId !== item.id) return;
+              const initStart = item.trimStart;
+              const initEnd = item.trimEnd;
+              const span = initEnd - initStart;
+              const rect0 = stripEl.getBoundingClientRect();
+              const anchorRatio = clamp((startClientX - rect0.left) / Math.max(1, rect0.width), 0, 1);
+
+              const move = (clientX) => {
+                const rect = stripEl.getBoundingClientRect();
+                const ratio = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+                if (mode === 'move') {
+                  const deltaT = (ratio - anchorRatio) * totalDur;
+                  const nextStart = clamp(initStart + deltaT, 0, Math.max(0, totalDur - span));
+                  item.trimStart = Math.round(nextStart * 20) / 20;
+                  item.trimEnd = Math.round(Math.min(totalDur, item.trimStart + span) * 20) / 20;
+                  syncTrimUI();
+                  startScrubPreview(item, item.trimStart, '구간 이동');
+                } else {
+                  const t = ratio * totalDur;
+                  if (mode === 'start') setTrimStart(t);
+                  else setTrimEnd(t);
+                }
+              };
+              if (mode !== 'move') move(startClientX);
+              const onMouseMove = (ev) => move(ev.clientX);
+              const onTouchMove = (ev) => { if (ev.touches.length === 1) { ev.preventDefault(); move(ev.touches[0].clientX); } };
+              const onEnd = () => {
+                window.removeEventListener('mousemove', onMouseMove);
+                window.removeEventListener('mouseup', onEnd);
+                window.removeEventListener('touchmove', onTouchMove);
+                window.removeEventListener('touchend', onEnd);
+              };
+              window.addEventListener('mousemove', onMouseMove);
+              window.addEventListener('mouseup', onEnd);
+              window.addEventListener('touchmove', onTouchMove, { passive: false });
+              window.addEventListener('touchend', onEnd);
+            };
+
+            handleStart.addEventListener('mousedown', (e) => { if (state.selectedItemId !== item.id) return; e.stopPropagation(); e.preventDefault(); beginStripDrag('start', e.clientX); });
+            handleStart.addEventListener('touchstart', (e) => { if (state.selectedItemId !== item.id) return; if (e.touches.length === 1) { e.stopPropagation(); e.preventDefault(); beginStripDrag('start', e.touches[0].clientX); } }, { passive: false });
+            handleEnd.addEventListener('mousedown', (e) => { if (state.selectedItemId !== item.id) return; e.stopPropagation(); e.preventDefault(); beginStripDrag('end', e.clientX); });
+            handleEnd.addEventListener('touchstart', (e) => { if (state.selectedItemId !== item.id) return; if (e.touches.length === 1) { e.stopPropagation(); e.preventDefault(); beginStripDrag('end', e.touches[0].clientX); } }, { passive: false });
+
+            activeBox.addEventListener('mousedown', (e) => { if (state.selectedItemId !== item.id) return; e.stopPropagation(); e.preventDefault(); beginStripDrag('move', e.clientX); });
+            activeBox.addEventListener('touchstart', (e) => { if (state.selectedItemId !== item.id) return; if (e.touches.length === 1) { e.stopPropagation(); e.preventDefault(); beginStripDrag('move', e.touches[0].clientX); } }, { passive: false });
+
+            stripEl.addEventListener('mousedown', (e) => {
+              if (state.selectedItemId !== item.id) return;
+              const rect = stripEl.getBoundingClientRect();
+              const t = clamp((e.clientX - rect.left) / Math.max(1, rect.width), 0, 1) * totalDur;
+              const mode = Math.abs(t - item.trimStart) <= Math.abs(t - item.trimEnd) ? 'start' : 'end';
+              beginStripDrag(mode, e.clientX);
             });
-            eSlider.addEventListener('change', clearScrubPreview);
+            stripEl.addEventListener('touchstart', (e) => {
+              if (state.selectedItemId !== item.id) return;
+              if (e.touches.length !== 1) return;
+              e.preventDefault();
+              const rect = stripEl.getBoundingClientRect();
+              const t = clamp((e.touches[0].clientX - rect.left) / Math.max(1, rect.width), 0, 1) * totalDur;
+              const mode = Math.abs(t - item.trimStart) <= Math.abs(t - item.trimEnd) ? 'start' : 'end';
+              beginStripDrag(mode, e.touches[0].clientX);
+            }, { passive: false });
 
             card.querySelectorAll('.speed-btn').forEach(btn => {
-              btn.addEventListener('click', () => { item.speed = parseFloat(btn.dataset.speed); refreshAll(); });
+              btn.addEventListener('click', (e) => { e.stopPropagation(); if (state.selectedItemId !== item.id) return; item.speed = parseFloat(btn.dataset.speed); refreshAll(); });
             });
-            card.querySelector('.mute-btn').addEventListener('click', () => {
+            card.querySelector('.mute-btn').addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (state.selectedItemId !== item.id) return;
               item.muted = !item.muted;
               syncVolumes();
               renderMediaList();
@@ -2151,7 +2301,18 @@
       // =======================================================================
       // 8. 재생 · 스크럽 · 파일 업로드 · 드래그 위치 조정
       // =======================================================================
+      let activeScrubSeek = null;
+
       function seekTo(t) {
+        if (state.scrubPreview) {
+          if (activeScrubSeek) {
+            activeScrubSeek.video.removeEventListener('seeked', activeScrubSeek.fn);
+            activeScrubSeek.video.removeEventListener('loadeddata', activeScrubSeek.fn);
+            activeScrubSeek = null;
+          }
+          state.scrubPreview = null;
+          ui.scrubPreviewBadge.classList.add('hidden');
+        }
         state.currentTime = clamp(t, 0, getTotalDuration());
         syncVideos(state.currentTime, state.isPlaying);
         updateTimeUI();
@@ -2188,14 +2349,14 @@
 
         const loop = (now) => {
           if (!state.isPlaying) return;
-          const dt = Math.min(0.1, (now - state.lastFrameTs) / 1000);
+          const dt = Math.min(0.1, Math.max(0, (now - state.lastFrameTs) / 1000));
           state.lastFrameTs = now;
           state.currentTime += dt;
 
           const maxT = getTotalDuration();
           if (state.currentTime >= maxT) {
             state.currentTime = maxT;
-            renderFrame(maxT);
+            renderFrame(state.currentTime);
             updateTimeUI();
             pause();
             return;
@@ -2206,39 +2367,77 @@
           updateTimeUI();
           state.rafId = requestAnimationFrame(loop);
         };
+
+        if (state.rafId) cancelAnimationFrame(state.rafId);
         state.rafId = requestAnimationFrame(loop);
       }
 
       function pause() {
         state.isPlaying = false;
-        if (state.rafId) { cancelAnimationFrame(state.rafId); state.rafId = null; }
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
         stopBgm();
         stopWritingSfx();
         syncVideos(state.currentTime, false);
         updatePlayIcons();
         updateTimeUI();
+        renderFrame(state.currentTime);
       }
 
-      function startScrubPreview(item, videoTime) {
+      function startScrubPreview(item, videoTime, label = '구간 미리보기') {
         if (state.isPlaying) pause();
-        state.scrubPreview = { item, videoTime };
-        ui.scrubPreviewBadge.textContent = `구간 미리보기 · ${formatSec(videoTime)}`;
+        const safeTime = clamp(videoTime, 0, Math.max(0, (item.mediaDuration || 0) - 0.04));
+        state.scrubPreview = { item, videoTime: safeTime, label };
+        ui.scrubPreviewText.textContent = `${label} · ${formatSec(safeTime)}`;
         ui.scrubPreviewBadge.classList.remove('hidden');
 
         if (!item.isSynthetic && item.videoEl) {
           const v = item.videoEl;
-          const onSeeked = () => { v.removeEventListener('seeked', onSeeked); renderFrame(state.currentTime); };
-          v.addEventListener('seeked', onSeeked);
-          try { v.currentTime = clamp(videoTime, 0, item.mediaDuration - 0.05); } catch (e) {}
+          if (!v.paused) {
+            try { v.pause(); } catch (e) {}
+          }
+          if (activeScrubSeek) {
+            activeScrubSeek.video.removeEventListener('seeked', activeScrubSeek.fn);
+            activeScrubSeek.video.removeEventListener('loadeddata', activeScrubSeek.fn);
+            activeScrubSeek = null;
+          }
+          const onReady = () => {
+            if (activeScrubSeek && activeScrubSeek.fn === onReady) {
+              v.removeEventListener('seeked', onReady);
+              v.removeEventListener('loadeddata', onReady);
+              activeScrubSeek = null;
+            }
+            if (state.scrubPreview && state.scrubPreview.item === item) {
+              renderFrame(state.currentTime);
+            }
+          };
+          activeScrubSeek = { video: v, fn: onReady };
+          v.addEventListener('seeked', onReady);
+          v.addEventListener('loadeddata', onReady);
+
+          if (Math.abs((v.currentTime || 0) - safeTime) < 0.015) {
+            renderFrame(state.currentTime);
+          } else {
+            try { v.currentTime = safeTime; } catch (e) {}
+            if (v.readyState >= 2) renderFrame(state.currentTime);
+          }
         } else {
           renderFrame(state.currentTime);
         }
       }
 
       function clearScrubPreview() {
+        if (activeScrubSeek) {
+          activeScrubSeek.video.removeEventListener('seeked', activeScrubSeek.fn);
+          activeScrubSeek.video.removeEventListener('loadeddata', activeScrubSeek.fn);
+          activeScrubSeek = null;
+        }
         if (!state.scrubPreview) return;
         state.scrubPreview = null;
         ui.scrubPreviewBadge.classList.add('hidden');
+        syncVideos(state.currentTime, state.isPlaying);
         renderFrame(state.currentTime);
       }
 
@@ -2247,6 +2446,8 @@
         const tc = document.createElement('canvas');
         tc.width = 96; tc.height = 54;
         const tg = tc.getContext('2d');
+        const prevMuted = videoEl.muted;
+        videoEl.muted = true;
 
         for (let i = 0; i < 6; i++) {
           const t = Math.min(Math.max(0, dur - 0.1), (dur / 6) * i + 0.05);
@@ -2259,6 +2460,7 @@
           try { tg.drawImage(videoEl, 0, 0, 96, 54); thumbs.push(tc.toDataURL('image/jpeg', 0.65)); } catch (e) {}
         }
         try { videoEl.currentTime = 0; } catch (e) {}
+        videoEl.muted = prevMuted;
         return thumbs;
       }
 
@@ -2621,6 +2823,7 @@
           }
         });
         ui.seekSlider.addEventListener('input', (e) => { clearScrubPreview(); seekTo(parseFloat(e.target.value)); });
+        ui.closeScrubPreviewBtn.addEventListener('click', clearScrubPreview);
         ui.quickBgmBadge.addEventListener('click', () => document.querySelector('.tab-btn[data-tab="music"]')?.click());
 
         ui.mediaInput.addEventListener('change', (e) => { handleUpload(e.target.files); e.target.value = ''; });
@@ -2630,6 +2833,7 @@
 
         ui.clearSamplesBtn.addEventListener('click', () => {
           state.items = state.items.filter(i => !i.isSample);
+          if (!state.items.some(i => i.id === state.selectedItemId)) state.selectedItemId = null;
           state.currentTime = Math.min(state.currentTime, getTotalDuration());
           refreshAll();
           showToast('기본 샘플이 모두 삭제되었습니다.', 'info');
