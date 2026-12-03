@@ -611,12 +611,26 @@
       // 1. 상수 · 설정 · 전역 상태
       // =======================================================================
       const CONFIG = {
-        introDuration: 6.2,
-        endingDuration: 6.4,
+        introDuration: 7.8,
+        endingDuration: 8.3,
         crossfade: 0.55,
         minTrimSec: 0.5,
         speeds: [0.5, 0.75, 1, 1.5, 2],
         brandMark: 'Made by Moment Film',
+      };
+
+      // 오프닝·엔딩 구간별 필기 및 홀딩 타이밍 (초 단위)
+      const TITLE_TIMING = {
+        intro: {
+          line1: [0.20, 3.85],
+          line2: [4.15, 5.40],
+          fadeStart: 6.90, // 다 써진 뒤 1.5초 홀딩 → 0.9초 페이드아웃
+        },
+        ending: {
+          line1: [0.20, 3.05],
+          line2: [3.35, 4.20],
+          sig:   [4.45, 5.75], // 다 써진 뒤 2.55초 홀딩 유지 후 종료
+        },
       };
 
       const RESOLUTIONS = {
@@ -1042,12 +1056,17 @@
       function isWritingWindow(t) {
         if (!state.writingSfx) return false;
         const seg = getSegmentAt(t);
-        const p = seg.localTime / seg.duration;
+        const lt = seg.localTime;
         if (seg.kind === 'intro') {
-          return (p >= 0.03 && p <= 0.62) || (Boolean(state.subTitle) && p >= 0.67 && p <= 0.87);
+          const ti = TITLE_TIMING.intro;
+          return (lt >= ti.line1[0] && lt <= ti.line1[1])
+            || (Boolean(state.subTitle) && lt >= ti.line2[0] && lt <= ti.line2[1]);
         }
         if (seg.kind === 'ending') {
-          return (p >= 0.03 && p <= 0.48) || (Boolean(state.dateStampText) && p >= 0.53 && p <= 0.66) || (p >= 0.70 && p <= 0.90);
+          const te = TITLE_TIMING.ending;
+          return (lt >= te.line1[0] && lt <= te.line1[1])
+            || (Boolean(state.dateStampText) && lt >= te.line2[0] && lt <= te.line2[1])
+            || (lt >= te.sig[0] && lt <= te.sig[1]);
         }
         return false;
       }
@@ -1597,25 +1616,33 @@
         sc.drawImage(offscreen.mask, 0, 0, boxW, boxH, 0, 0, boxW, boxH);
         sc.restore();
 
-        ctx.drawImage(offscreen.text, 0, 0, boxW, boxH, xs[activeIdx] - localX, cy - localY, boxW, boxH);
+        ctx.drawImage(
+          offscreen.text,
+          0, 0, boxW, boxH,
+          xs[activeIdx] - localX, cy - localY, boxW, boxH
+        );
       }
 
-      function drawTitleCard(isIntro, progress, isStaticPoster = false) {
+      function drawTitleCard(isIntro, localTime, duration, isStaticPoster = false) {
         const w = canvas.width;
         const h = canvas.height;
         const base = Math.min(w, h);
         const theme = THEMES[state.theme] || THEMES.travel;
         const p = theme.paper;
 
-        ctx.drawImage(getMatteBackground(state.theme, w, h), 0, 0);
+        // 오프닝은 1.5초 홀딩 후 부드럽게 페이드아웃, 엔딩은 페이드아웃 없이 끝까지 홀딩 유지
+        let cardAlpha = 1;
+        if (isIntro && !isStaticPoster && localTime > TITLE_TIMING.intro.fadeStart) {
+          const fadeDur = Math.max(0.1, duration - TITLE_TIMING.intro.fadeStart);
+          cardAlpha = easeInOut(1 - clamp((localTime - TITLE_TIMING.intro.fadeStart) / fadeDur, 0, 1));
+        }
 
-        const cardAlpha = (!isStaticPoster && progress > 0.92) ? easeInOut((1 - progress) / 0.08) : 1;
         const isHand = state.titleFontStyle === 'handwriting';
 
         const mainFont = isHand ? '"KCC-eunyoung", "Nanum Pen Script", "Caveat", cursive' : `"${theme.titleFont}", "Gowun Batang", serif`;
         const subFont = mainFont;
         const dateFont = isHand ? '"KCC-eunyoung", "Nanum Pen Script", "Caveat", cursive' : '"IBM Plex Mono", "Gowun Batang", monospace';
-        const brandFont = '"Caveat", "Playfair Display", cursive';
+        const brandFont = isHand ? '"Caveat", "Playfair Display", cursive' : '"Playfair Display", "Gowun Batang", serif';
 
         const mainScale = isHand ? 1.48 : 1.0;
         const subScale = isHand ? 1.45 : 1.0;
@@ -1623,14 +1650,18 @@
         const subSpacing = isHand ? 0.13 : 0.03;
         const dateSpacing = isHand ? 0.12 : 0.05;
 
+        const spanProg = (range) => clamp((localTime - range[0]) / Math.max(0.01, range[1] - range[0]), 0, 1);
+
         ctx.save();
         ctx.globalAlpha = clamp(cardAlpha, 0, 1);
+        ctx.drawImage(getMatteBackground(state.theme, w, h), 0, 0);
 
         if (isIntro) {
+          const ti = TITLE_TIMING.intro;
           const line1 = state.mainTitle || '우리의 계절, 그날의 기록';
           const line2 = state.subTitle || '';
-          const p1 = isStaticPoster ? 1 : clamp((progress - 0.03) / (0.62 - 0.03), 0, 1);
-          const p2 = isStaticPoster ? 1 : clamp((progress - 0.67) / (0.87 - 0.67), 0, 1);
+          const p1 = isStaticPoster ? 1 : spanProg(ti.line1);
+          const p2 = isStaticPoster ? 1 : spanProg(ti.line2);
 
           drawHandwrittenLine(
             line1, w / 2, line2 ? h / 2 - base * 0.036 : h / 2, w * 0.84,
@@ -1643,11 +1674,12 @@
             );
           }
         } else {
+          const te = TITLE_TIMING.ending;
           const line1 = state.endingMsg || '함께여서 좋았던 모든 순간';
           const line2 = state.dateStampText || '';
-          const p1 = clamp((progress - 0.03) / (0.48 - 0.03), 0, 1);
-          const p2 = clamp((progress - 0.53) / (0.66 - 0.53), 0, 1);
-          const pSig = clamp((progress - 0.70) / (0.90 - 0.70), 0, 1);
+          const p1 = spanProg(te.line1);
+          const p2 = spanProg(te.line2);
+          const pSig = spanProg(te.sig);
 
           drawHandwrittenLine(
             line1, w / 2, h / 2 - base * 0.072, w * 0.84,
@@ -1661,7 +1693,7 @@
           }
           drawHandwrittenLine(
             CONFIG.brandMark, w / 2, h / 2 + base * 0.122, w * 0.66,
-            Math.round(base * 0.044), brandFont, p.brandInk, p.shadow, pSig, '500', true, 0.02
+            Math.round(base * (isHand ? 0.046 : 0.030)), brandFont, p.brandInk, p.shadow, pSig, '500', isHand, isHand ? 0.02 : 0.06
           );
         }
 
@@ -1828,11 +1860,11 @@
         if (seg.kind === 'intro') {
           // 정지 상태로 00:00 출발점에 있을 때만 깔끔한 첫 화면 포스터 표시, 재생/녹화 시 0초부터 한 글자씩 써짐
           const isStaticStart = !state.isPlaying && !state.isExporting && t <= 0.001;
-          drawTitleCard(true, seg.localTime / seg.duration, isStaticStart);
+          drawTitleCard(true, seg.localTime, seg.duration, isStaticStart);
           return;
         }
         if (seg.kind === 'ending') {
-          drawTitleCard(false, seg.localTime / seg.duration, false);
+          drawTitleCard(false, seg.localTime, seg.duration, false);
           return;
         }
 
